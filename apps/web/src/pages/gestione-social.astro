@@ -4,7 +4,7 @@ import Container from '@/components/layout/Container.astro';
 import SectionHeading from '@/components/content/SectionHeading.astro';
 import SocialAnalysisForm from '@/components/forms/SocialAnalysisForm.astro';
 import Button from '@/components/ui/Button.astro';
-import { IconArrowUpRight } from '@tabler/icons-astro';
+import { IconArrowUpRight, IconZoomIn } from '@tabler/icons-astro';
 import { googleTrust } from '@/data/home';
 
 const media = '/media/gestione-social';
@@ -29,18 +29,24 @@ const arrivals = [
 // Neighbouring stops extend past both edges so the repeat has the same composition.
 const timelineStops = [...arrivals.slice(-2), ...arrivals, ...arrivals.slice(0, 3)];
 const barHeights = [18, 23, 32, 47, 68, 93, 76, 58, 43, 31, 26, 22];
-const cases = [
+const comparison = [
   {
-    label: 'Prima',
-    image: 'pilates-prima-390.webp',
-    original: 'pilates-prima.webp',
-    alt: 'Profilo Instagram originale dello studio prima del progetto'
+    phase: 'Prima',
+    note: 'Volantini, inviti alla prova e conto alla rovescia.',
+    posts: [
+      'Volantino sui benefici del Pilates per la schiena, con esercizio guidato e invito a prenotare.',
+      'Una persona in plank sotto il titolo «Il Pilates è anche per te!».',
+      'Grafica arancione con il conto alla rovescia: due giorni alla nuova stagione.'
+    ]
   },
   {
-    label: 'Dopo',
-    image: 'pilates-dopo.webp',
-    original: 'pilates-dopo.webp',
-    alt: 'Profilo Instagram di Pilates e Altro dopo il lavoro di Netmarket'
+    phase: 'Dopo',
+    note: 'Domande, dettagli del metodo e voci di chi si allena.',
+    posts: [
+      '«Cosa dovresti sapere prima di iniziare Pilates»: coordinazione, muscoli e costanza.',
+      'Primo piano delle molle di un reformer con il titolo «Non tutte le molle sono uguali».',
+      'Ritratto in studio con una testimonianza su affidabilità e professionalità.'
+    ]
   }
 ];
 ---
@@ -268,50 +274,70 @@ const cases = [
         >
       </section>
     </Container>
-    <section id="prima-dopo" class="proof">
-      <Container wide
-        ><div class="split">
-          <div>
-            <SectionHeading
-              id="proof-title"
-              reveal
-              eyebrow="Pilates e Altro · Prima e dopo"
-              title="Che cosa trova chi apre il tuo profilo?"
-            /><p class="bodycopy">
-              Per lo studio Pilates e Altro abbiamo ripensato la presentazione e i contenuti. Nelle
-              schermate originali puoi confrontare cosa vede una persona che sta valutando la sua
-              prima lezione.
-            </p><Button href="#analisi"
-              >Guardiamo il tuo profilo <IconArrowUpRight aria-hidden="true" /></Button
-            >
-          </div>
-          <div class="compare">
-            {
-              cases.map((item) => (
-                <figure>
+    <section id="prima-dopo" class="proof" aria-labelledby="proof-title">
+      <Container wide>
+        <div class="proof-intro">
+          <SectionHeading
+            id="proof-title"
+            reveal
+            eyebrow="Prima e dopo"
+            title="Stesso studio. Un altro modo di raccontarlo."
+          />
+          <p>
+            Prima i post invitavano a prenotare. Ora aiutano anche a scegliere: cosa aspettarsi
+            dalla prima lezione, come funziona un attrezzo, cosa racconta chi ha già provato.
+          </p>
+        </div>
+        <div class="compare">
+          {
+            comparison.map(({ phase, note, posts }) => (
+              <div class="compare-group" role="group" aria-label={phase}>
+                <div class="compare-heading">
                   <>
-                    <figcaption>{item.label}</figcaption>
-                    <button
-                      type="button"
-                      class="compare-zoom"
-                      data-zoom={media + '/' + item.original}
-                      aria-label={'Ingrandisci il profilo: ' + item.label}
-                    >
-                      <img
-                        src={media + '/' + item.image}
-                        loading="lazy"
-                        width="390"
-                        height="700"
-                        alt={item.alt}
-                      />
-                    </button>
+                    <h3>{phase}</h3>
+                    <p>{note}</p>
                   </>
-                </figure>
-              ))
-            }
-          </div>
-        </div></Container
-      >
+                </div>
+                {posts.map((alt, index) => {
+                  const path = media + '/confronto/' + phase.toLowerCase() + '-' + (index + 1);
+                  return (
+                    <div class="post-reveal" data-reveal="up" data-reveal-delay={index}>
+                      <button
+                        class="compare-zoom"
+                        type="button"
+                        data-zoom={path + '-originale.webp'}
+                        aria-label={
+                          'Ingrandisci ' +
+                          phase.toLowerCase() +
+                          ', post ' +
+                          (index + 1) +
+                          ': ' +
+                          alt
+                        }
+                      >
+                        <img
+                          src={path + '.webp'}
+                          width="540"
+                          height={phase === 'Prima' ? 540 : 675}
+                          alt={alt}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <span class="zoom-symbol" aria-hidden="true">
+                          <IconZoomIn size={17} />
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          }
+        </div>
+        <Button href="#analisi"
+          >Guardiamo il tuo profilo <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </Container>
     </section>
     <Container wide
       ><section class="chapter split" id="metodo-social">
@@ -395,7 +421,7 @@ const cases = [
       >
     </section>
   </div>
-  <dialog class="photo-view" aria-label="Dettaglio del profilo Instagram">
+  <dialog class="photo-view" aria-label="Post ingrandito">
     <form method="dialog"><Button type="submit" autofocus>Chiudi</Button></form><img alt="" />
   </dialog>
   <footer slot="footer" class="landing-footer">
@@ -447,6 +473,10 @@ const cases = [
       if (!dialog || !photo || !button.dataset.zoom) return;
       photo.src = button.dataset.zoom;
       photo.alt = button.querySelector('img')?.alt ?? '';
+      dialog.setAttribute(
+        'aria-label',
+        button.getAttribute('aria-label')?.replace('Ingrandisci ', '') ?? 'Post ingrandito'
+      );
       dialog.showModal();
     });
   });
@@ -959,28 +989,114 @@ const cases = [
     gap: clamp(2.4rem, 7vw, 8rem);
   }
   .proof {
-    background: #eef3ff;
+    background: var(--nm-color-blue-soft);
+  }
+  .proof-intro {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: end;
+    gap: clamp(1.25rem, 5vw, 6rem);
+  }
+  .proof-intro > p,
+  .compare-heading p {
+    max-width: 42ch;
+    line-height: 1.5;
+    color: var(--nm-color-ink-2);
   }
   .compare {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(0.75rem, 2vw, 2rem);
-    align-items: start;
+    gap: 1.25rem;
+    margin: clamp(1.75rem, 4vw, 4rem) 0 2rem;
   }
-  .compare figure:nth-child(2) {
-    padding-top: 2rem;
+  .compare-group {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.8fr) repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(0.75rem, 1.8vw, 2rem);
+    padding: clamp(1rem, 2.2vw, 2rem);
+    background: white;
+    border-radius: 1.25rem;
   }
-  .compare figcaption {
-    margin-bottom: 0.7rem;
-    font-weight: 650;
+  .compare-group:last-child {
+    background: #102551;
+    color: white;
   }
-  .compare img {
+  .compare-heading h3 {
+    font-size: clamp(2rem, 3.6vw, 4.5rem);
+    letter-spacing: -0.05em;
+    font-weight: 540;
+    line-height: 1.1;
+    color: inherit;
+  }
+  .compare-heading p {
+    font-size: 0.95rem;
+    margin-top: 0.6rem;
+  }
+  .compare-group:last-child .compare-heading p {
+    color: #dae6ff;
+  }
+  .post-reveal {
+    min-width: 0;
+  }
+  .compare-zoom {
+    display: block;
+    position: relative;
+    border-radius: 0.65rem;
+    background: var(--nm-color-surface);
+    box-shadow: 0 5px 18px #07193619;
+  }
+  .compare-zoom img {
+    display: block;
     width: 100%;
     height: auto;
-    background: white;
-    border: 5px solid white;
-    border-radius: 0.9rem;
-    box-shadow: 0 12px 35px #1028551c;
+    border-radius: inherit;
+  }
+  .compare-zoom:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  .zoom-symbol {
+    position: absolute;
+    bottom: 0.4rem;
+    right: 0.4rem;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: #101827db;
+    border-radius: 50%;
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  @media (max-width: 740px) {
+    .proof-intro {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .compare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+    .compare-group {
+      grid-template-columns: minmax(0, 1fr);
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      gap: 0.85rem;
+      padding: 0.6rem;
+      border-radius: 0.85rem;
+      align-items: center;
+    }
+    .compare-heading {
+      align-self: start;
+      padding: 0.3rem;
+    }
+    .compare-heading p {
+      font-size: 0.83rem;
+    }
+    .zoom-symbol {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
   }
   .method dt {
     border-top: 1px solid var(--nm-color-border);

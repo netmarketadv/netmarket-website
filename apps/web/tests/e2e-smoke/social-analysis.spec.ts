@@ -114,10 +114,22 @@ test('keeps navigation and post previews inside the landing', async ({ page }) =
   ]);
   await expect(page.locator('a[href]:not([href^="#"])')).toHaveCount(0);
   await expect(page.locator('footer nav')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Ingrandisci il profilo: Prima' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const comparison = page.locator('#prima-dopo');
+  await expect(comparison).not.toContainText(/Pilates e altro/i);
+  for (const phase of ['Prima', 'Dopo']) {
+    const buttons = comparison.getByRole('group', { name: phase, exact: true }).getByRole('button');
+    await expect(buttons).toHaveCount(3);
+    for (const button of await buttons.all()) {
+      await button.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect
+        .poll(() => dialog.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(540);
+      await page.keyboard.press('Escape');
+      await expect(button).toBeFocused();
+    }
+  }
 });
 
 test('centres a mobile post above its neighbours and links the invitation to the form', async ({
