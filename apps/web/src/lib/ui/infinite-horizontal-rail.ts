@@ -240,7 +240,6 @@ function initRail(viewport: HTMLElement) {
       !autoplayPaused &&
       !state.dragging &&
       (finePointer.matches || touchAutoplay) &&
-      viewport.dataset.railPaused !== 'true' &&
       !reducedMotion.matches &&
       !document.hidden
     ) {

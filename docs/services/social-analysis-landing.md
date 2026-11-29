@@ -8,7 +8,7 @@ La hero usa i marchi SVG Instagram, Facebook e LinkedIn distribuiti su Wikimedia
 
 Le due scene editoriali, realizzate con ImageGen, illustrano una ripresa in showroom e l’accoglienza a una lezione di Pilates. I due screenshot ingrandibili di Pilates e Altro sono gli originali del master Netmarket 03. La scheda NØD illustra un esempio di presa in carico.
 
-Il carosello sotto la hero usa sette post del CMS, da MMM a SCC, in copie WebP locali. Sul fondo bianco, la card Netmarket invita al modulo. Su mobile le schede avanzano al centro a intervalli e il gesto nativo resta libero. Si può mettere in pausa, trascinare o scorrere con la tastiera. Il movimento ridotto lascia lo scorrimento manuale. Logo, voto Google e footer sono privi di collegamenti in uscita. Il confronto si ingrandisce in dialogo e il modulo mostra l’informativa integrale Iubenda in pagina.
+Il carosello sotto la hero usa sette post del CMS, da MMM a SCC, in copie WebP locali. Sul fondo bianco, la card Netmarket invita al modulo. Su mobile le schede avanzano al centro a intervalli e il gesto nativo resta libero. Si può trascinare o scorrere con la tastiera. Il pannello successivo illustra quattro arrivi di lead con notifiche CRM in un ciclo continuo; con movimento ridotto mostra un fermo immagine. Il movimento ridotto lascia lo scorrimento manuale. Logo, voto Google e footer sono privi di collegamenti in uscita. Il confronto si ingrandisce in dialogo e il modulo mostra l’informativa integrale Iubenda in pagina.
 
 ## Acquisizione
 

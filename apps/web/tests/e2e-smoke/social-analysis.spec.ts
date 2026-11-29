@@ -143,3 +143,17 @@ test('centres a mobile post above its neighbours and links the invitation to the
   await rail.getByRole('link', { name: 'Lavoriamo insieme' }).click();
   await expect(page).toHaveURL(/#analisi$/);
 });
+
+test('shows the lead illustration with reduced motion and no playback controls', async ({
+  page
+}) => {
+  await page.goto(landing);
+  const metric = page.locator('.metric');
+  await metric.scrollIntoViewIfNeeded();
+  await expect(metric.getByRole('heading')).toHaveText(
+    'Ogni 4 minuti un nostro cliente riceve un lead.'
+  );
+  await expect(metric.locator('.lead-stop[data-current] strong').first()).toHaveText('Nuovo lead');
+  await expect(metric.locator('.lead-track')).toHaveCSS('transform', 'none');
+  await expect(page.getByRole('button', { name: /pausa|riprendi/i })).toHaveCount(0);
+});

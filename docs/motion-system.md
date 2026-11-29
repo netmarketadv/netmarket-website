@@ -128,3 +128,5 @@ La composizione social della homepage, la timeline Agenzia, i rail dell'archivio
 - Duplicati: dimensioni identiche agli originali, indipendenti dall'indice nel secondo gruppo.
 - Reveal: nessuna maschera permanente sui blocchi completati; GSAP pulisce transform, filter e clipPath. Nessuna transizione CSS sovrapposta ai tween GSAP.
 - Card progetto: lo zoom hover CSS non compete con uno scrub GSAP sulla stessa immagine. Le anteprime flottanti e le label al cursore sono rimosse: duplicavano contenuto visibile e aggiungevano listener senza un compito utile.
+
+La timeline lead di gestione social scorre di una tappa in un secondo con accelerazione e decelerazione power2.inOut. Il segno di conferma supera leggermente la scala finale (1,09) e rientra con la durata slow. La notifica entra a fine corsa e resta leggibile durante la sosta. Il ciclo si sospende fuori vista e il movimento ridotto mantiene una tappa statica.

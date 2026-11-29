@@ -20,6 +20,15 @@ const posts = [
   { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
   { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
 ];
+const arrivals = [
+  { image: 'riprese-showroom.webp', detail: 'Appuntamento in showroom' },
+  { image: 'prima-lezione.webp', detail: 'Prenotazione di una prova' },
+  { image: 'post/giraldin.webp', detail: 'Richiesta di informazioni' },
+  { image: 'brb-shop.webp', detail: 'Contatto dal negozio online' }
+];
+// Neighbouring stops extend past both edges so the repeat has the same composition.
+const timelineStops = [...arrivals.slice(-2), ...arrivals, ...arrivals.slice(0, 3)];
+const barHeights = [18, 23, 32, 47, 68, 93, 76, 58, 43, 31, 26, 22];
 const cases = [
   {
     label: 'Prima',
@@ -165,50 +174,54 @@ const cases = [
           }
         </div>
       </div>
-      <div class="post-controls">
-        <Button
-          type="button"
-          variant="secondary"
-          aria-controls="post-clienti"
-          data-toggle-posts
-          hidden>Pausa scorrimento</Button
-        >
-      </div>
     </section>
     <Container wide>
       <section class="metric" aria-labelledby="metric-title">
-        <svg class="chart" viewBox="0 0 700 280" preserveAspectRatio="none" aria-hidden="true"
-          ><defs
-            ><linearGradient id="area" x2="0" y2="1"
-              ><stop stop-color="#5088ff" stop-opacity=".55"></stop><stop
-                offset="1"
-                stop-color="#5088ff"
-                stop-opacity="0"></stop></linearGradient
-            ></defs
-          >
-          <path
-            fill="url(#area)"
-            d="M0 251 C95 248 105 198 165 215 S230 164 300 177 S390 111 450 128 S530 53 584 71 S655 26 700 14 V280 H0 Z"
-          ></path>
-          <path
-            class="trace"
-            pathLength="1"
-            fill="none"
-            stroke="#81afff"
-            stroke-width="3"
-            vector-effect="non-scaling-stroke"
-            d="M0 251 C95 248 105 198 165 215 S230 164 300 177 S390 111 450 128 S530 53 584 71 S655 26 700 14"
-          ></path>
-        </svg>
+        <div class="lead-stage" aria-hidden="true">
+          <div class="lead-track" data-stops={arrivals.length}>
+            {
+              timelineStops.map((stop, i) => (
+                <div
+                  class="lead-stop"
+                  data-current={(i - 2) % arrivals.length === 0 ? 'true' : undefined}
+                >
+                  <div class="lead-bars">
+                    {barHeights.map((height) => (
+                      <i style={{ height: height + '%' }} />
+                    ))}
+                  </div>
+                  <div class="lead-tile">
+                    <img
+                      src={media + '/' + stop.image}
+                      alt=""
+                      width="144"
+                      height="144"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="lead-notice">
+                    <>
+                      <span class="lead-check">✓</span>
+                      <span>
+                        <>
+                          <small>NØD CRM</small>
+                          <strong>Nuovo lead</strong>
+                          <span>{stop.detail}</span>
+                        </>
+                      </span>
+                    </>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
         <div class="metric-content">
-          <h2 id="metric-title">
-            Ogni <strong><span data-motion-count="4">4</span> minuti</strong> un nostro cliente riceve
-            un lead.<sup>*</sup>
-          </h2>
-          <small
-            >* Media calcolata considerando insieme i lead ricevuti dai nostri clienti nell’arco
-            della giornata.</small
-          >
+          <h2 id="metric-title">Ogni 4 minuti un nostro cliente riceve un lead.</h2>
+          <p>
+            Media dei lead ricevuti complessivamente dai nostri clienti nell’arco della giornata.
+          </p>
         </div>
       </section>
       <section id="percorsi-social" class="chapter" aria-labelledby="percorsi-title">
@@ -399,14 +412,32 @@ const cases = [
 <script>
   import { initInfiniteHorizontalRails } from '@/lib/ui/infinite-horizontal-rail';
   initInfiniteHorizontalRails();
-  const rail = document.querySelector<HTMLElement>('#post-clienti');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-posts]');
-  if (rail && toggle) {
-    toggle.hidden = false;
-    toggle.addEventListener('click', () => {
-      const paused = rail.dataset.railPaused !== 'true';
-      rail.dataset.railPaused = String(paused);
-      toggle.textContent = paused ? 'Riprendi scorrimento' : 'Pausa scorrimento';
+  import { gsap } from 'gsap';
+  const stage = document.querySelector<HTMLElement>('.lead-stage');
+  const track = stage?.querySelector<HTMLElement>('.lead-track');
+  if (stage && track) {
+    const stops = Array.from(track.querySelectorAll<HTMLElement>('.lead-stop'));
+    const count = Number(track.dataset.stops);
+    const first = stops.findIndex((stop) => stop.dataset.current === 'true');
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const cycle = gsap.timeline({ repeat: -1, paused: true });
+      function activate(index: number) {
+        for (const [i, stop] of stops.entries())
+          stop.toggleAttribute('data-current', (i - index) % count === 0);
+      }
+      for (let step = 1; step <= count; step++) {
+        const start = (step - 1) * 3.1 + 2;
+        cycle
+          .to(track, { xPercent: -100 * step, duration: 1, ease: 'power2.inOut' }, start)
+          .call(() => activate(first + step), [], start + 0.85);
+      }
+      cycle.call(() => activate(first), [], count * 3.1);
+      const observer = new IntersectionObserver(([entry]) => cycle.paused(!entry?.isIntersecting));
+      observer.observe(stage);
+      return () => {
+        observer.disconnect();
+        activate(first);
+      };
     });
   }
   const dialog = document.querySelector<HTMLDialogElement>('.photo-view');
@@ -499,14 +530,6 @@ const cases = [
     line-height: 1;
     letter-spacing: -0.05em;
   }
-  .post-controls {
-    display: flex;
-    justify-content: flex-end;
-    padding: 0 3vw;
-  }
-  .post-controls [hidden] {
-    display: none;
-  }
   .compare-zoom {
     border: 0;
     background: none;
@@ -565,12 +588,6 @@ const cases = [
       font-size: 2rem;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .post-controls {
-      display: none;
-    }
-  }
-
   .mast {
     border-bottom: 1px solid var(--nm-color-border);
   }
@@ -709,52 +726,177 @@ const cases = [
     height: 2.35rem;
   }
   .metric {
-    background: #081949;
+    background: #050c0d;
     color: white;
-    position: relative;
-    isolation: isolate;
     overflow: hidden;
-    border-radius: 1.5rem;
-    padding: clamp(2rem, 5vw, 5rem);
+    border-radius: clamp(1.4rem, 2vw, 2.25rem);
+    padding: clamp(1.35rem, 4vw, 4.5rem);
+  }
+  .lead-stage {
+    --pitch: clamp(12rem, 25vw, 24rem);
+    position: relative;
+    height: clamp(15rem, 26vw, 26rem);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .lead-track {
+    position: absolute;
+    width: var(--pitch);
+    height: 100%;
+    left: calc(50% - 2.5 * var(--pitch));
+    display: flex;
+  }
+  .lead-stop {
+    position: relative;
+    flex: 0 0 100%;
     display: grid;
-    min-height: 18rem;
+    place-items: center;
+  }
+  .lead-tile {
+    position: relative;
+    width: clamp(5.8rem, 10vw, 10rem);
+    aspect-ratio: 1;
+    transform: translateY(-13%) scale(0.58);
+    opacity: 0.24;
+    filter: blur(3px);
+    transition:
+      transform var(--nm-motion-duration-slow) var(--nm-motion-ease-emphasized),
+      filter var(--nm-motion-duration-base),
+      opacity var(--nm-motion-duration-base);
+    border-radius: 16%;
+    background: #182321;
+  }
+  .lead-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    border: 1px solid #ffffff35;
+  }
+  .lead-stop[data-current] .lead-tile {
+    transform: translateY(-13%) scale(1);
+    filter: none;
+    opacity: 1;
+    box-shadow: 0 0 55px #ffd58724;
+  }
+  .lead-bars {
+    position: absolute;
+    inset: auto 0 14%;
+    height: 35%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+  }
+  .lead-bars i {
+    display: block;
+    width: 2px;
+    background: #a6bcb6;
+    border-radius: 2px;
+    transform-origin: bottom;
+    opacity: 0.55;
+    transform: scaleY(0.76);
+    transition:
+      transform var(--nm-motion-duration-slow) var(--nm-motion-ease-emphasized),
+      background var(--nm-motion-duration-base);
+  }
+  .lead-stop[data-current] .lead-bars i {
+    background: #eeb262;
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .lead-notice {
+    position: absolute;
+    top: 54%;
+    display: flex;
     align-items: center;
+    gap: 0.65rem;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid #44665e;
+    border-radius: 0.85rem;
+    background: #102721;
+    box-shadow: 0 5px 20px #0004;
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+    transition:
+      opacity var(--nm-motion-duration-fast),
+      transform var(--nm-motion-duration-base) var(--nm-motion-ease-emphasized);
+  }
+  .lead-stop[data-current] .lead-notice {
+    opacity: 1;
+    transform: none;
+  }
+  .lead-notice > span:last-child {
+    display: grid;
+    line-height: 1.25;
+  }
+  .lead-notice small {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: #add5c5;
+  }
+  .lead-notice strong {
+    font-size: 0.98rem;
+  }
+  .lead-notice span span {
+    font-size: 0.72rem;
+    color: #e0ebe5;
+  }
+  .lead-check {
+    color: #79f2c1;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    width: 1.55rem;
+    height: 1.55rem;
+    display: grid;
+    place-items: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lead-stop[data-current] .lead-check {
+      animation: lead-confirm var(--nm-motion-duration-slow) var(--nm-motion-ease-enter) both;
+    }
+    @keyframes lead-confirm {
+      0% {
+        transform: scale(0.78);
+      }
+      65% {
+        transform: scale(1.09);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+  }
+  @media (max-width: 600px) {
+    .lead-stage {
+      --pitch: 10.5rem;
+    }
+    .lead-bars {
+      bottom: 5%;
+    }
+    .lead-notice {
+      top: 49%;
+      width: 10rem;
+    }
   }
   .metric-content {
-    position: relative;
-    max-width: 45rem;
+    margin-top: clamp(1rem, 2vw, 2rem);
   }
   .metric h2 {
-    max-width: 18ch;
-    font-size: clamp(2.15rem, 4.8vw, 5rem);
-    letter-spacing: -0.04em;
-    line-height: 1.04;
+    font-size: clamp(1.65rem, 2.6vw, 3rem);
+    font-weight: 470;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
     color: white;
-    font-weight: 520;
   }
-  .metric h2 strong {
-    color: #abcaff;
-    font-weight: inherit;
-    white-space: nowrap;
+  .metric-content p {
+    margin-top: 0.7rem;
+    font-size: 0.83rem;
+    color: #b6c5c1;
   }
-  .metric sup {
-    font-size: 0.4em;
-    vertical-align: super;
-  }
-  .metric small {
-    display: block;
-    margin-top: 1.6rem;
-    color: #dae6ff;
-    font-size: 0.8rem;
-    max-width: 57ch;
-  }
-  .chart {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 60%;
-    height: 85%;
-    opacity: 0.75;
+  @media (prefers-reduced-motion: reduce) {
+    .lead-stage * {
+      transition: none;
+    }
   }
   .chapter,
   .proof,
@@ -930,13 +1072,6 @@ const cases = [
       max-height: 24rem;
       aspect-ratio: 1.35;
       object-fit: cover;
-    }
-    .chart {
-      width: 75%;
-      opacity: 0.32;
-    }
-    .metric {
-      min-height: 15rem;
     }
   }
   @media (max-width: 420px) {
