@@ -36,6 +36,22 @@ function initRail(viewport: HTMLElement) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const touchAutoplay = viewport.hasAttribute('data-rail-touch-autoplay');
+  const centered = viewport.hasAttribute('data-rail-centered');
+  const mobile = window.matchMedia('(max-width: 600px)');
+  const desktopSpeed = Number(viewport.dataset.railDesktopSpeed) || AUTOPLAY_SPEED;
+  const cards = Array.from(track.children) as HTMLElement[];
+  let step = 0;
+  let dwell = 0;
+  const deckActive = () => centered && mobile.matches;
+  const presentDeck = () => {
+    if (!deckActive() || !step) return;
+    const focus = viewport.scrollLeft / step;
+    cards.forEach((card, index) => {
+      const weight = Math.max(0, 1 - Math.abs(focus - index));
+      card.style.setProperty('--deck-scale', String(0.68 + 0.32 * weight));
+      card.style.setProperty('--deck-layer', String(Math.round(weight * 100)));
+    });
+  };
   let autoplayPaused = false;
   let previousFrame = 0;
   let autoplayRemainder = 0;
@@ -44,14 +60,21 @@ function initRail(viewport: HTMLElement) {
 
   const measure = () => {
     state.loopWidth = cloneStart.offsetLeft - firstItem.offsetLeft;
+    step = state.loopWidth / cards.indexOf(cloneStart);
+    presentDeck();
   };
 
   const normalize = () => {
     if (state.loopWidth <= 0) return;
 
-    if (viewport.scrollLeft >= state.loopWidth) {
+    // Keep a neighbour on both sides at the seam of the mobile deck.
+    const start = deckActive() ? step : 0;
+    if (viewport.scrollLeft >= state.loopWidth + start) {
       viewport.scrollLeft -= state.loopWidth;
-    } else if (state.backwardWrapEnabled && viewport.scrollLeft <= 0) {
+    } else if (
+      (deckActive() && viewport.scrollLeft < step * 0.45) ||
+      (state.backwardWrapEnabled && viewport.scrollLeft <= 0)
+    ) {
       viewport.scrollLeft += state.loopWidth;
     }
   };
@@ -136,7 +159,10 @@ function initRail(viewport: HTMLElement) {
     'scroll',
     () => {
       window.cancelAnimationFrame(scrollFrame);
-      scrollFrame = window.requestAnimationFrame(normalize);
+      scrollFrame = window.requestAnimationFrame(() => {
+        normalize();
+        presentDeck();
+      });
     },
     { passive: true }
   );
@@ -219,18 +245,32 @@ function initRail(viewport: HTMLElement) {
       !document.hidden
     ) {
       // CSSOM may round subpixel scroll writes. Preserve the fraction between frames.
-      autoplayRemainder += (AUTOPLAY_SPEED * elapsed) / 1000;
-      const pixels = Math.floor(autoplayRemainder);
-      autoplayRemainder -= pixels;
-      viewport.scrollLeft += pixels;
-      normalize();
+      if (deckActive()) {
+        dwell += elapsed;
+        if (dwell >= 4500 && step > 0) {
+          dwell = 0;
+          viewport.scrollTo({
+            left: (Math.round(viewport.scrollLeft / step) + 1) * step,
+            behavior: 'smooth'
+          });
+        }
+      } else {
+        autoplayRemainder += (desktopSpeed * elapsed) / 1000;
+        const pixels = Math.floor(autoplayRemainder);
+        autoplayRemainder -= pixels;
+        viewport.scrollLeft += pixels;
+        normalize();
+      }
+    } else {
+      dwell = 0;
     }
 
     window.requestAnimationFrame(tick);
   };
 
   measure();
-  viewport.scrollLeft = 1;
+  viewport.scrollLeft = deckActive() ? step : 1;
+  presentDeck();
   viewport.dataset.infiniteRailReady = 'true';
   window.requestAnimationFrame(tick);
 }

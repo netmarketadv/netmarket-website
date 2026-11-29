@@ -17,7 +17,7 @@ for (const query of ['', '?settore=fitness', '?settore=showroom']) {
     await expect(page.locator('.brands img')).toHaveCount(4);
     await expect(page.locator('.scenes figcaption')).toHaveText(['Showroom', 'Fitness']);
     await expect(page.locator('[data-review-card]')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Lavoriamo insieme' }).click();
+    await page.locator('#apertura-social').getByRole('link', { name: 'Lavoriamo insieme' }).click();
     await expect(page.locator('input[name=name]')).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
@@ -118,4 +118,28 @@ test('keeps navigation and post previews inside the landing', async ({ page }) =
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('centres a mobile post above its neighbours and links the invitation to the form', async ({
+  page
+}) => {
+  await page.goto(landing);
+  const rail = page.locator('#post-clienti');
+  await expect(rail).toHaveAttribute('data-infinite-rail-ready', 'true');
+  const deck = await rail.evaluate((el) => {
+    const cards = [...el.querySelectorAll<HTMLElement>('.post-card')];
+    const active = cards.findIndex(
+      (card) => Number(card.style.getPropertyValue('--deck-layer')) >= 99
+    );
+    if (active < 1 || active >= cards.length - 1) return null;
+    const rect = cards[active]!.getBoundingClientRect();
+    return {
+      centred: Math.abs(rect.left + rect.width / 2 - innerWidth / 2) < 2,
+      leftClipped: cards[active - 1]!.getBoundingClientRect().left < 0,
+      rightClipped: cards[active + 1]!.getBoundingClientRect().right > innerWidth
+    };
+  });
+  expect(deck).toEqual({ centred: true, leftClipped: true, rightClipped: true });
+  await rail.getByRole('link', { name: 'Lavoriamo insieme' }).click();
+  await expect(page).toHaveURL(/#analisi$/);
 });

@@ -15,6 +15,7 @@ const posts = [
   { client: 'Giraldin', file: 'giraldin', color: '#7f96b5', tilt: '2deg' },
   { client: 'Raviez', file: 'raviez', color: '#e8b9d8', tilt: '-2deg' },
   { client: 'BRB', file: 'brb', color: '#79b9df', tilt: '3deg' },
+  { client: 'Netmarket', file: '', color: '#6a97ff', tilt: '1deg' },
   { client: 'Elettrofercasa', file: 'elettrofercasa', color: '#c55453', tilt: '-3deg' },
   { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
   { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
@@ -116,27 +117,49 @@ const cases = [
         aria-label="Carosello dei post"
         tabindex="0"
         data-infinite-rail
+        data-rail-desktop-speed="24"
+        data-rail-centered
         data-rail-touch-autoplay
       >
         <div class="post-track" data-infinite-rail-track>
           {
             [...posts, ...posts].map((post, index) => (
               <figure
-                class="post-card"
+                class:list={['post-card', !post.file && 'post-invite']}
                 style={{ '--frame': post.color, '--tilt': post.tilt }}
                 aria-hidden={index >= posts.length ? 'true' : undefined}
                 data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
               >
-                <img
-                  src={media + '/post/' + post.file + '.webp'}
-                  width="600"
-                  height="780"
-                  alt=""
-                  loading={index < 3 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  draggable="false"
-                />
-                <figcaption>{post.client}</figcaption>
+                {post.file ? (
+                  <>
+                    <img
+                      src={media + '/post/' + post.file + '.webp'}
+                      width="600"
+                      height="780"
+                      alt=""
+                      loading={index < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable="false"
+                    />
+                    <figcaption>{post.client}</figcaption>
+                  </>
+                ) : (
+                  <div class="invite-copy">
+                    <span>Netmarket</span>
+                    <strong>
+                      La tua attività,
+                      <br />
+                      qui.
+                    </strong>
+                    <Button
+                      href="#analisi"
+                      variant="inverse"
+                      tabindex={index >= posts.length ? -1 : undefined}
+                    >
+                      Lavoriamo insieme <IconArrowUpRight aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
               </figure>
             ))
           }
@@ -148,7 +171,8 @@ const cases = [
           variant="secondary"
           aria-controls="post-clienti"
           data-toggle-posts
-          hidden>Pausa scorrimento</Button>
+          hidden>Pausa scorrimento</Button
+        >
       </div>
     </section>
     <Container wide>
@@ -368,7 +392,8 @@ const cases = [
           Netmarket Srl · P.IVA e C.F. 03618730281<br />Viale della Navigazione Interna, 51/b ·
           Padova
         </p>
-      </div></Container>
+      </div></Container
+    >
   </footer>
 </BaseLayout>
 <script>
@@ -398,7 +423,7 @@ const cases = [
 <style>
   .post-strip {
     margin: 0 0 clamp(2rem, 5vw, 5rem);
-    background: #0a1016;
+    background: white;
     color: white;
     padding-block: clamp(1rem, 3vw, 3rem) 1rem;
   }
@@ -451,6 +476,28 @@ const cases = [
     letter-spacing: -0.045em;
     line-height: 1.05;
     background: linear-gradient(transparent, #090a10bf);
+  }
+  .social .post-invite {
+    background: linear-gradient(150deg, var(--nm-color-blue), var(--nm-color-blue-deep));
+    color: white;
+  }
+  .invite-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 100%;
+    gap: 1rem;
+    padding: clamp(0.85rem, 2vw, 2rem);
+  }
+  .invite-copy > span {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .invite-copy strong {
+    font-size: clamp(2rem, 3.5vw, 3.8rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
   .post-controls {
     display: flex;
@@ -505,11 +552,14 @@ const cases = [
   }
   @media (max-width: 600px) {
     .social .post-card {
-      width: 76vw;
-      margin-right: -7vw;
+      width: 84vw;
+      margin-right: -20vw;
+      transform: scale(var(--deck-scale, 1));
+      z-index: var(--deck-layer, 1);
+      box-shadow: 0 8px 20px rgb(13 35 65 / 0.18);
     }
     .post-track {
-      padding-left: 9vw;
+      padding: 1.5rem 8vw 2rem;
     }
     .post-card figcaption {
       font-size: 2rem;
