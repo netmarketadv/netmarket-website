@@ -289,47 +289,77 @@ const comparison = [
           </p>
         </div>
         <div class="compare">
+          <fieldset class="phase-switch">
+            <legend class="visually-hidden">Scegli i post da confrontare</legend>
+            {
+              comparison.map(({ phase }, i) => (
+                <label>
+                  <>
+                    <input
+                      class="visually-hidden"
+                      type="radio"
+                      name="fase-confronto"
+                      value={phase}
+                      checked={i === 0}
+                      aria-controls={'post-' + phase.toLowerCase()}
+                    />
+                    <span>{phase}</span>
+                  </>
+                </label>
+              ))
+            }
+          </fieldset>
           {
             comparison.map(({ phase, note, posts }) => (
-              <div class="compare-group" role="group" aria-label={phase}>
+              <div
+                class="compare-group"
+                role="group"
+                aria-label={phase}
+                id={'post-' + phase.toLowerCase()}
+              >
                 <div class="compare-heading">
                   <>
                     <h3>{phase}</h3>
                     <p>{note}</p>
                   </>
                 </div>
-                {posts.map((alt, index) => {
-                  const path = media + '/confronto/' + phase.toLowerCase() + '-' + (index + 1);
-                  return (
-                    <div class="post-reveal" data-reveal="up" data-reveal-delay={index}>
-                      <button
-                        class="compare-zoom"
-                        type="button"
-                        data-zoom={path + '-originale.webp'}
-                        aria-label={
-                          'Ingrandisci ' +
-                          phase.toLowerCase() +
-                          ', post ' +
-                          (index + 1) +
-                          ': ' +
-                          alt
-                        }
-                      >
-                        <img
-                          src={path + '.webp'}
-                          width="540"
-                          height={phase === 'Prima' ? 540 : 675}
-                          alt={alt}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="zoom-symbol" aria-hidden="true">
-                          <IconZoomIn size={17} />
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
+                <div class="compare-rail">
+                  {posts.map((alt, index) => {
+                    const path = media + '/confronto/' + phase.toLowerCase() + '-' + (index + 1);
+                    return (
+                      <div class="post-reveal" data-reveal="up" data-reveal-delay={index}>
+                        <button
+                          class="compare-zoom"
+                          type="button"
+                          data-zoom={path + '-originale.webp'}
+                          aria-label={
+                            'Ingrandisci ' +
+                            phase.toLowerCase() +
+                            ', post ' +
+                            (index + 1) +
+                            ': ' +
+                            alt
+                          }
+                        >
+                          <img
+                            src={path + '.webp'}
+                            width="540"
+                            height={phase === 'Prima' ? 540 : 675}
+                            alt={alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span class="zoom-symbol" aria-hidden="true">
+                            <IconZoomIn size={17} />
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p class="compare-position">
+                  <span data-position>1</span> di {posts.length}
+                </p>
               </div>
             ))
           }
@@ -465,6 +495,47 @@ const comparison = [
         activate(first);
       };
     });
+  }
+  const comparisonRoot = document.querySelector<HTMLElement>('.compare');
+  if (comparisonRoot) {
+    const panels = Array.from(comparisonRoot.querySelectorAll<HTMLElement>('.compare-group'));
+    const selector = comparisonRoot.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    const galleries = panels.map((panel) => panel.querySelector<HTMLElement>('.compare-rail')!);
+    const closestPost = (gallery: HTMLElement) => {
+      const centre = gallery.scrollLeft + gallery.clientWidth / 2;
+      return Array.from(gallery.children).reduce((best, item, index, items) => {
+        const distance = (el: Element) =>
+          Math.abs((el as HTMLElement).offsetLeft + (el as HTMLElement).offsetWidth / 2 - centre);
+        return distance(item) < distance(items[best]!) ? index : best;
+      }, 0);
+    };
+    let active = 0;
+    panels[0]?.setAttribute('data-selected', '');
+    comparisonRoot.dataset.enhanced = '';
+    galleries.forEach((gallery, index) => {
+      const position = panels[index]?.querySelector('[data-position]');
+      gallery.addEventListener(
+        'scroll',
+        () => {
+          if (position && gallery.clientWidth)
+            position.textContent = String(closestPost(gallery) + 1);
+        },
+        { passive: true }
+      );
+    });
+    selector.forEach((radio, index) =>
+      radio.addEventListener('change', () => {
+        const current = closestPost(galleries[active]!);
+        panels[active]?.removeAttribute('data-selected');
+        panels[index]?.setAttribute('data-selected', '');
+        active = index;
+        const gallery = galleries[index]!;
+        const card = gallery.children[current] as HTMLElement;
+        gallery.scrollLeft = card.offsetLeft + (card.offsetWidth - gallery.clientWidth) / 2;
+        const position = panels[index]?.querySelector('[data-position]');
+        if (position) position.textContent = String(current + 1);
+      })
+    );
   }
   const dialog = document.querySelector<HTMLDialogElement>('.photo-view');
   const photo = dialog?.querySelector('img');
@@ -1067,35 +1138,92 @@ const comparison = [
     width: 1.7rem;
     height: 1.7rem;
   }
+  .phase-switch,
+  .compare-position {
+    display: none;
+  }
+  .compare-rail {
+    display: contents;
+  }
   @media (max-width: 740px) {
     .proof-intro {
       grid-template-columns: 1fr;
       gap: 1rem;
     }
     .compare {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+    .compare[data-enhanced] .phase-switch {
+      display: flex;
+      justify-self: center;
+      border: 1px solid var(--nm-color-border);
+      background: white;
+      border-radius: 2rem;
+      padding: 0.22rem;
+      margin: 0;
+    }
+    .phase-switch label {
+      cursor: pointer;
+    }
+    .phase-switch label span {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      padding: 0 1.6rem;
+      border-radius: 2rem;
+      font-weight: 600;
+    }
+    .phase-switch input:checked + span {
+      background: var(--nm-color-blue-deep);
+      color: white;
+    }
+    .phase-switch input:focus-visible + span {
+      outline: 3px solid var(--nm-color-blue);
+      outline-offset: 2px;
+    }
+    .compare[data-enhanced] .compare-group:not([data-selected]) {
+      display: none;
     }
     .compare-group {
-      grid-template-columns: minmax(0, 1fr);
-      grid-row: span 4;
-      grid-template-rows: subgrid;
-      gap: 0.85rem;
-      padding: 0.6rem;
-      border-radius: 0.85rem;
-      align-items: center;
+      display: block;
+      padding: 1.25rem 0 0.85rem;
+      min-width: 0;
     }
     .compare-heading {
-      align-self: start;
-      padding: 0.3rem;
+      padding: 0 7% 0.85rem;
+    }
+    .compare[data-enhanced] .compare-heading h3 {
+      display: none;
     }
     .compare-heading p {
-      font-size: 0.83rem;
+      margin: 0;
     }
-    .zoom-symbol {
-      width: 1.4rem;
-      height: 1.4rem;
+    .compare-rail {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 100%;
+      align-items: center;
+      gap: 0.65rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      padding: 0.35rem 7% 0.75rem;
+      scrollbar-width: thin;
+    }
+    .compare-rail .post-reveal {
+      scroll-snap-align: center;
+    }
+    .compare-position {
+      display: block;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      margin: 0.4rem 0 0;
+    }
+    .compare:not([data-enhanced]) .compare-position {
+      display: none;
     }
   }
   .method dt {

@@ -117,6 +117,7 @@ test('keeps navigation and post previews inside the landing', async ({ page }) =
   const comparison = page.locator('#prima-dopo');
   await expect(comparison).not.toContainText(/Pilates e altro/i);
   for (const phase of ['Prima', 'Dopo']) {
+    await comparison.locator('.phase-switch').getByText(phase, { exact: true }).click();
     const buttons = comparison.getByRole('group', { name: phase, exact: true }).getByRole('button');
     await expect(buttons).toHaveCount(3);
     for (const button of await buttons.all()) {
