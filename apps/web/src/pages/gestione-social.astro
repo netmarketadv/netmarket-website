@@ -1,4 +1,5 @@
 ---
+import FAQBlock from '@/components/blocks/FAQBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/layout/Container.astro';
 import SectionHeading from '@/components/content/SectionHeading.astro';
@@ -7,6 +8,28 @@ import Button from '@/components/ui/Button.astro';
 import { IconArrowUpRight, IconZoomIn } from '@tabler/icons-astro';
 import { googleTrust } from '@/data/home';
 
+const socialFaqs: [string, string][] = [
+  [
+    'Ho già provato a pubblicare e ho ricevuto pochi contatti. Cosa cambiereste?',
+    'Guardiamo insieme un tuo post e seguiamo il percorso di chi lo vede. Capisce cosa offri? Trova subito come prenotare o chiedere un prezzo? Se un reel porta visite al profilo ma nessuno ti scrive, partiremo da quel passaggio. Se invece ti scoprono le persone sbagliate, lavoreremo su argomenti e pubblico.'
+  ],
+  [
+    'Quanto tempo devo dedicarvi? Devo anche mettermi davanti alla camera?',
+    'Ci aiuti a scegliere cosa mostrare, concordi con noi le riprese in sede e dai il tuo riscontro ai contenuti. Calendario, montaggio, testi e pubblicazione li seguiamo noi. Se preferisci restare dietro le quinte, possiamo riprendere le tue mani al lavoro, un prodotto in uso o un collega che risponde a una domanda frequente.'
+  ],
+  [
+    'Quanto costa la gestione? Serve anche un budget pubblicitario?',
+    'Il preventivo dipende da quante riprese servono, quali contenuti realizziamo e quali canali seguiamo. Puoi partire con i contenuti organici. Se ha senso promuoverli, nel preventivo trovi separati il nostro compenso e la cifra destinata alle piattaforme: così sai quanto investi per produrre i contenuti e quanto per distribuirli.'
+  ],
+  [
+    'Quando capirò se i social mi stanno portando clienti?',
+    'Prima di partire scegliamo il risultato da seguire. Per uno showroom può essere una visita fissata: colleghiamo la richiesta al contenuto da cui arriva e verifichiamo con te se diventa un appuntamento o un preventivo. Già dalle prime richieste puoi valutarne la qualità. Per giudicare le vendite conta anche quanto tempo impiega il tuo cliente a decidere.'
+  ],
+  [
+    'Cosa succede dopo che compilo il modulo?',
+    'Ti scriviamo per una prima analisi gratuita. Puoi indicarci il tuo profilo, se lo hai, e raccontarci cosa vorresti ottenere. Guardiamo insieme come ti presenti oggi e scegliamo una priorità concreta. Se vuoi affidarci il lavoro, il passo successivo è un preventivo costruito su quella priorità.'
+  ]
+];
 const media = '/media/gestione-social';
 const channels = ['Instagram', 'Facebook', 'TikTok', 'LinkedIn'];
 const team = ['Greta', 'Enrico', 'Giacomo'];
@@ -404,6 +427,16 @@ const comparison = [
         </dl>
       </section></Container
     >
+    <section class="chapter faq-section" id="faq-social" aria-labelledby="faq-social-title">
+      <Container wide>
+        <FAQBlock
+          titleId="faq-social-title"
+          title="Prima di lavorare insieme"
+          text="Cosa serve da parte tua, come valutare l’investimento e cosa aspettarti dal primo confronto."
+          items={socialFaqs}
+        />
+      </Container>
+    </section>
     <section id="analisi" class="chapter">
       <Container wide
         ><div class="split">
