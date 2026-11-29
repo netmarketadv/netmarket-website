@@ -153,3 +153,5 @@ riarmano la stessa verifica differita, con cleanup completo e senza intervallo d
 Per un entrance già avviato, un timer cancellato in onComplete completa il tween solo oltre
 la sua durata prevista più `revealFailsafeDelayMs`. Copre una pausa del ticker dopo onStart;
 non cambia la durata normale e non si applica agli effetti scrub/timeline.
+
+La timeline lead di gestione social scorre di una tappa in un secondo con accelerazione e decelerazione power2.inOut. Il segno di conferma supera leggermente la scala finale (1,09) e rientra con la durata slow. La notifica entra a fine corsa e resta leggibile durante la sosta. Il ciclo si sospende fuori vista e il movimento ridotto mantiene una tappa statica.
