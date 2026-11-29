@@ -53,6 +53,18 @@ const pageSchema = {
 </BaseLayout>
 
 <script>
+  import { pushEvent } from '@netmarket/analytics';
+
+  try {
+    const formId = sessionStorage.getItem('nm_generate_lead_pending');
+    if (formId === 'gestione-social') {
+      sessionStorage.removeItem('nm_generate_lead_pending');
+      pushEvent({ event: 'generate_lead', form_id: formId, lead_type: 'contact' });
+    }
+  } catch {
+    // The social form records success before redirecting when storage is unavailable.
+  }
+
   const canvas = document.querySelector<HTMLCanvasElement>('[data-confetti-canvas]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
