@@ -105,3 +105,21 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   await page.reload();
   expect(await conversions()).toBe(0);
 });
+
+test('shows the campaign work, named channels and attributed reviews on mobile', async ({
+  page
+}) => {
+  await page.goto(landing);
+  const hero = page.locator('.social-portrait img');
+  await expect(hero).toBeInViewport();
+  await expect
+    .poll(() => hero.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(
+    page.getByRole('list', { name: 'Piattaforme per le campagne' }).getByRole('listitem')
+  ).toHaveCount(4);
+  const review = page.locator('[data-review-card]').first();
+  await expect(review.locator('img.review-card__avatar')).toHaveAttribute('src', /.+/);
+  await expect(review.getByRole('img', { name: /Valutazione:/ })).toBeVisible();
+  await expect(review.getByRole('link').first()).toHaveAttribute('href', /google/);
+});

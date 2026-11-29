@@ -5,7 +5,16 @@ import Section from '@/components/layout/Section.astro';
 import SectionHeading from '@/components/content/SectionHeading.astro';
 import SocialAnalysisForm from '@/components/forms/SocialAnalysisForm.astro';
 import Button from '@/components/ui/Button.astro';
-import { IconArrowDown, IconArrowUpRight } from '@tabler/icons-astro';
+import ReviewsSection from '@/components/blocks/ReviewsSection.astro';
+import { googleTrust } from '@/data/home';
+import {
+  IconArrowDown,
+  IconArrowUpRight,
+  IconBrandInstagram,
+  IconBrandFacebook,
+  IconBrandTiktok,
+  IconBrandGoogle
+} from '@tabler/icons-astro';
 import { sectors } from '@/lib/social-analysis';
 import { getProjectDetailData, projectPath } from '@/lib/projects/content';
 
@@ -14,23 +23,29 @@ const media = '/media/gestione-social';
 const brb = await getProjectDetailData('casi-studio-strategia-digitale-ecommerce-brb');
 const portrait = {
   id: 0,
-  url: media + '/enrico-720.webp',
-  alt: 'Enrico Toso durante le riprese del reel Netmarket',
-  width: 720,
-  height: 1280
+  url: media + '/brb-post-768.webp',
+  alt: 'Un post Instagram del progetto BRB sullo schermo di uno smartphone',
+  width: 768,
+  height: 987
 };
+const channels = [
+  { name: 'Instagram', icon: IconBrandInstagram },
+  { name: 'Facebook', icon: IconBrandFacebook },
+  { name: 'TikTok', icon: IconBrandTiktok },
+  { name: 'Google', icon: IconBrandGoogle }
+];
 const steps = [
   [
     'Decidiamo cosa dire.',
-    'Ci racconti cosa vuoi ottenere e quali domande ti fanno i clienti. Da lì scegliamo gli argomenti e prepariamo il piano editoriale, con un calendario per le riprese e le uscite.'
+    'Ci dici quale corso vuoi riempire. Partiamo dalle domande di chi vorrebbe iniziare e le trasformiamo in un piano di riprese e in un calendario di uscite.'
   ],
   [
     'Veniamo a girare da te.',
-    'Tu ci apri le porte della tua attività. Noi prepariamo le scene, giriamo in sede, montiamo i video e scriviamo i testi. Hai un referente con cui confrontarti prima che i contenuti escano.'
+    'Ci ospiti durante una lezione. Noi prepariamo le scene con l’istruttore, giriamo, montiamo il reel e scriviamo i testi. Prima della pubblicazione ti confronti con il tuo referente.'
   ],
   [
     'Pubblichiamo e seguiamo le richieste.',
-    'Ci occupiamo delle uscite. Insieme guardiamo quali contenuti hanno portato domande, prove o acquisti. Da quelle risposte scegliamo cosa girare la volta successiva.'
+    'Dal reel invitiamo a prenotare una prova. Guardiamo insieme le richieste arrivate e decidiamo quali domande affrontare nei contenuti del mese successivo.'
   ]
 ];
 ---
@@ -42,8 +57,18 @@ const steps = [
   motionMode="light"
   socialImage={portrait}
 >
+  <header slot="header" class="social-masthead">
+    <Container wide
+      ><div class="social-masthead-inner">
+        <a href="/" aria-label="Netmarket home"
+          ><img src="/netmarket-logo.svg" width="140" height="40" alt="" /></a
+        >
+        <Button href="#analisi">{cta}<IconArrowDown aria-hidden="true" /></Button>
+      </div></Container
+    >
+  </header>
   <div class="social-page">
-    <Section class="social-hero" labelledby="social-title">
+    <Section id="apertura-social" class="social-hero" labelledby="social-title">
       <Container wide>
         <div class="social-hero-grid">
           <div class="social-intro">
@@ -54,8 +79,8 @@ const steps = [
               >
             </h1>
             <p class="social-lead">
-              Decidiamo cosa raccontare, veniamo da te a girare e pubblichiamo. Poi gestiamo le
-              campagne per raggiungere chi potrebbe diventare cliente.
+              Veniamo da te a girare. Prepariamo il piano, montiamo i reel e gestiamo le campagne
+              per portare il tuo lavoro davanti ai prossimi clienti.
             </p>
             <p class="social-opening" data-sector-opening>{sectors.generale.opening}</p>
             <Button href="#analisi" size="large">{cta}<IconArrowDown aria-hidden="true" /></Button>
@@ -63,26 +88,30 @@ const steps = [
           <figure class="social-portrait">
             <img
               src={portrait.url}
-              srcset={media + '/enrico-432.webp 432w, ' + portrait.url + ' 720w'}
+              srcset={media + '/brb-post-440.webp 440w, ' + portrait.url + ' 768w'}
               sizes="(max-width: 760px) 94vw, 42vw"
-              width="720"
-              height="1280"
+              width="768"
+              height="987"
               alt={portrait.alt}
               loading="eager"
               fetchpriority="high"
             />
-            <figcaption>Enrico Toso <span>Netmarket</span></figcaption>
+            <figcaption>
+              <IconBrandInstagram aria-hidden="true" /><span
+                >Dal nostro lavoro<strong>BRB · Contenuti per Instagram</strong></span
+              >
+            </figcaption>
           </figure>
         </div>
       </Container>
     </Section>
 
-    <Section class="social-proof" labelledby="proof-title" compact>
+    <Section id="progetti-social" class="social-proof" labelledby="proof-title" compact>
       <Container wide>
         <SectionHeading
           eyebrow="Dal nostro lavoro"
           id="proof-title"
-          title="Guarda cosa cambia sullo schermo."
+          title="Dal primo post al prossimo cliente."
         />
         <p class="social-example" data-sector-example>{sectors.generale.example}</p>
         <div class="social-cases" data-social-cases>
@@ -134,7 +163,7 @@ const steps = [
           <article class="social-case" data-project="fitness">
             <div class="social-case-copy">
               <p class="nm-meta">Pilates e Altro · Studio a Padova</p>
-              <h3>Prima di prenotare una lezione.</h3>
+              <h3>Come si racconta una prima lezione?</h3>
               <p>
                 Chi scopre lo studio ha bisogno di capire come si comincia. Abbiamo riorganizzato il
                 profilo attorno alle lezioni e alle domande di chi vuole provare. Nelle due
@@ -188,13 +217,24 @@ const steps = [
     <Section class="social-method" labelledby="method-title">
       <Container wide>
         <div class="social-split">
-          <SectionHeading
-            eyebrow="Come lavoriamo"
-            id="method-title"
-            title="Tu ci porti dentro la tua attività."
-            tone="inverse"
-            text="Se vuoi riempire un corso, partiamo dai posti che vuoi coprire e da quello che le persone ti chiedono prima di iscriversi."
-          />
+          <div class="method-origin">
+            <SectionHeading
+              eyebrow="Come lavoriamo"
+              id="method-title"
+              title="Tu ci porti dentro la tua attività."
+              tone="inverse"
+              text="Se vuoi riempire un corso, partiamo dai posti che vuoi coprire e da quello che le persone ti chiedono prima di iscriversi."
+            />
+            <figure class="method-photo">
+              <img
+                src={media + '/enrico-432.webp'}
+                width="432"
+                height="768"
+                loading="lazy"
+                alt="Enrico Toso parla alla camera durante le riprese di un reel Netmarket"
+              /><figcaption>Enrico Toso durante le riprese di un reel Netmarket</figcaption>
+            </figure>
+          </div>
           <ol class="social-steps">
             {
               steps.map(([title, body]) => (
@@ -224,6 +264,16 @@ const steps = [
               Se vendi in showroom, l’annuncio può portare all’agenda degli appuntamenti. Se vendi
               online, portiamo chi guarda direttamente alla scheda del prodotto che ha appena visto.
             </p>
+            <ul class="channel-list" aria-label="Piattaforme per le campagne">
+              {
+                channels.map(({ name, icon: Icon }) => (
+                  <li>
+                    <Icon aria-hidden="true" />
+                    {name}
+                  </li>
+                ))
+              }
+            </ul>
             <p>
               Scegliamo tra Meta, Google e TikTok in base all’obiettivo. Per chi vende online
               possiamo collegare WooCommerce, Shopify o la piattaforma che usi già.
@@ -247,6 +297,9 @@ const steps = [
               dove arriva, chi deve richiamare e se la persona ha poi fissato un appuntamento o
               ricevuto un preventivo.
             </p>
+            <ol class="nod-path" aria-label="Percorso di una richiesta">
+              <li>Richiesta dal reel</li><li>Richiamo del referente</li><li>Appuntamento</li>
+            </ol>
             <p>
               <strong
                 >L’integrazione con NØD è attualmente inclusa nel progetto senza costi aggiuntivi.</strong
@@ -260,13 +313,26 @@ const steps = [
       </Container>
     </Section>
 
+    <Section labelledby="social-reviews" compact>
+      <Container wide>
+        <ReviewsSection
+          titleId="social-reviews"
+          title="Lavorare con Netmarket, raccontato dai clienti."
+          text="Le esperienze condivise sul nostro profilo Google."
+          rating={googleTrust.rating}
+          reviewCount={googleTrust.reviewCount}
+          googleHref={googleTrust.profileHref}
+        />
+      </Container>
+    </Section>
+
     <Section id="analisi" class="social-analysis" labelledby="analisi-title">
       <Container wide>
         <div class="social-split">
           <SectionHeading
             id="analisi-title"
             eyebrow="Prima analisi gratuita"
-            title="Da dove vuoi partire?"
+            title="Guardiamo insieme i tuoi social."
             text="Raccontaci cosa vuoi ottenere. Ti scriveremo per guardare insieme come comunichi oggi e capire su cosa ha senso lavorare per primo."
           />
           <SocialAnalysisForm />
@@ -287,6 +353,23 @@ const steps = [
   if (sector === 'fitness' && fitness) cases?.prepend(fitness);
 </script>
 <style>
+  .social-masthead {
+    border-bottom: 1px solid var(--nm-color-border);
+    background: var(--nm-color-surface);
+  }
+  .social-masthead-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.7rem;
+  }
+  .social-masthead-inner img {
+    display: block;
+    width: clamp(5.8rem, 10vw, 8rem);
+    height: auto;
+  }
+
   .social-page {
     --social-rule: 1px solid var(--nm-color-border);
   }
@@ -482,6 +565,101 @@ const steps = [
   .social-analysis :global(.contact-form) {
     margin-top: 0;
   }
+
+  .social-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  }
+  .social-portrait {
+    background: #efefed;
+    border-radius: var(--nm-radius-media);
+  }
+  .social-portrait img {
+    display: block;
+    width: 100%;
+    height: clamp(27rem, 41vw, 39rem);
+    object-fit: contain;
+  }
+  .social-portrait figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    border: 0;
+    background: var(--nm-color-ink);
+    color: white;
+  }
+  .social-portrait figcaption svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .social-portrait figcaption span {
+    color: white;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .social-portrait figcaption strong {
+    font-size: 0.9rem;
+  }
+  .method-photo {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: end;
+    gap: 1rem;
+    margin-top: 2rem !important;
+    max-width: 22rem;
+  }
+  .method-photo img {
+    width: 100%;
+    height: 8rem;
+    object-fit: cover;
+    border-radius: var(--nm-radius-control);
+  }
+  .method-photo figcaption {
+    font-size: var(--nm-text-small);
+    color: #e1e4e9;
+  }
+  .social-pair {
+    background: var(--nm-color-blue-soft);
+    border-radius: var(--nm-radius-media);
+    padding: clamp(0.85rem, 2.8vw, 2.5rem);
+  }
+  .social-pair-pilates {
+    background: var(--nm-color-surface-2);
+  }
+  .social-pair figcaption {
+    font-weight: 600;
+    color: var(--nm-color-ink-2);
+  }
+  .channel-list,
+  .nod-path {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+  }
+  .channel-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--nm-text-small);
+    font-weight: 600;
+  }
+  .channel-list svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .nod-path {
+    border-block: var(--social-rule);
+    padding-block: 1rem;
+    font-size: var(--nm-text-small);
+    font-weight: 600;
+  }
+  .nod-path li:not(:last-child)::after {
+    content: '→';
+    margin-left: 0.65rem;
+    color: var(--nm-color-blue-deep);
+  }
   @media (max-width: 760px) {
     .social-hero-grid,
     .social-case,
@@ -499,8 +677,8 @@ const steps = [
       margin-top: 0;
     }
     .social-portrait img {
-      aspect-ratio: 4/3;
-      object-position: center 41%;
+      height: clamp(16rem, 77vw, 25rem);
+      object-position: center;
     }
     .social-pair-pilates figure > a {
       height: clamp(14rem, 73vw, 24rem);

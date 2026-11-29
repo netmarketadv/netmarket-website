@@ -4,7 +4,9 @@ La campagna usa `/gestione-social/`. Sito e reel generici aprono la versione gen
 
 ## Materiali
 
-- Enrico in apertura proviene dal girato del reel Netmarket 03, take «netmarket video 3 no motion 2», a 6,22 secondi.
+- L’immagine di apertura mostra il post BRB su smartphone. Le due versioni WebP derivano dal file originale del caso CMS 5210.
+- Le recensioni, le stelle e gli avatar provengono dalla raccolta Google già usata sul sito. I simboli delle piattaforme provengono dalla libreria Tabler del progetto.
+- Il ritratto di Enrico nella sezione sul metodo proviene dal girato del reel Netmarket 03, take «netmarket video 3 no motion 2», a 6,22 secondi.
 - I PNG di Pilates e Altro provengono dalla scena «NM03-01 · Prima e Dopo con gli screenshot» del master Netmarket 03. La pagina offre immagini ingrandibili, complete di testata e nelle proporzioni originali. Il confronto riguarda il lavoro editoriale.
 - Il feed e il negozio BRB provengono dalle immagini del caso studio 5210 nel CMS e nell’archivio di migrazione del progetto. [Caso studio BRB](https://netmarket.it/progetti/casi-studio-strategia-digitale-ecommerce-brb/)
 - Lo showroom è un esempio di percorso verso un appuntamento. [Il prodotto NØD](https://netmarket.it/nod/)

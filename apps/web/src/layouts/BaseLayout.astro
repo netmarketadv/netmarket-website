@@ -81,7 +81,7 @@ const buildEnvironment = import.meta.env.PUBLIC_DEPLOY_ENV ?? 'local';
   </head>
   <body>
     <SkipLink />
-    <SiteHeader />
+    <slot name="header"><SiteHeader /></slot>
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
