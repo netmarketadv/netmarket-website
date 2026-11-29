@@ -170,3 +170,19 @@ test('shows the lead illustration with reduced motion and no playback controls',
   await expect(metric.locator('.lead-track')).toHaveCSS('transform', 'none');
   await expect(page.getByRole('button', { name: /pausa|riprendi/i })).toHaveCount(0);
 });
+
+test('switches example journeys in place and takes both outcomes to the same form', async ({
+  page
+}) => {
+  await page.goto(landing + '#percorsi-social');
+  const section = page.locator('#percorsi-social');
+  for (const sector of ['Showroom', 'Fitness']) {
+    await section.locator('label').filter({ hasText: sector }).click();
+    const example = section.locator('article:visible');
+    await expect(example).toHaveCount(1);
+    await expect(example.locator('figcaption')).toHaveText(sector);
+    await expect(example.getByRole('listitem')).toHaveCount(3);
+    await example.getByRole('link').click();
+    await expect(page).toHaveURL(/#analisi$/);
+  }
+});

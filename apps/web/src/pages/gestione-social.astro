@@ -43,6 +43,58 @@ const posts = [
   { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
   { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
 ];
+const journeys = [
+  {
+    id: 'showroom',
+    sector: 'Showroom',
+    image: 'riprese-showroom.webp',
+    width: 1100,
+    height: 733,
+    alt: 'Un artigiano mostra alla camera l’incastro di un cassetto in legno.',
+    title: 'Dal dettaglio del mobile alla visita in showroom.',
+    steps: [
+      [
+        'Il reel',
+        'Apri un cassetto e mostri come è costruito. Chi sta arredando casa vede la venatura del rovere e salva il video per mostrarlo a chi sceglie con lui.'
+      ],
+      [
+        'La campagna locale',
+        'Un secondo contenuto mostra lo stesso mobile in due finiture e invita chi abita in zona a confrontarle dal vivo.'
+      ],
+      [
+        'Il contatto',
+        'Dal video si arriva all’agenda dello showroom. Chi prenota può indicare il mobile che vuole vedere, così prepari i campioni giusti.'
+      ]
+    ],
+    message: 'Possiamo passare sabato a vedere le due finiture in rovere?',
+    cta: 'Parliamo delle visite al tuo showroom'
+  },
+  {
+    id: 'fitness',
+    sector: 'Fitness',
+    image: 'prima-lezione.webp',
+    width: 660,
+    height: 825,
+    alt: 'Un’istruttrice di Pilates mostra a una nuova allieva come si prepara il reformer.',
+    title: 'Dal timore di iniziare alla prima prova in studio.',
+    steps: [
+      [
+        'Il reel',
+        'L’istruttrice accoglie una persona alla sua prima lezione e le mostra come regolare l’attrezzo. Anche chi parte da zero può immaginarsi al suo posto.'
+      ],
+      [
+        'Il profilo',
+        'Chi apre il profilo trova un post fissato con durata della prova, abbigliamento e orari per principianti. Può decidere se il corso fa per lui.'
+      ],
+      [
+        'Il contatto',
+        'Dal link in bio sceglie una fascia oraria e lascia un recapito. Il tuo team ha già le informazioni per confermare la prova.'
+      ]
+    ],
+    message: 'È la mia prima volta. C’è posto per una prova dopo il lavoro?',
+    cta: 'Parliamo delle prove nel tuo studio'
+  }
+];
 const arrivals = [
   { image: 'riprese-showroom.webp', detail: 'Appuntamento in showroom' },
   { image: 'prima-lezione.webp', detail: 'Prenotazione di una prova' },
@@ -258,43 +310,74 @@ const comparison = [
           id="percorsi-title"
           reveal
           eyebrow="Dal reel al contatto"
-          title="Prima ti scoprono. Poi si immaginano da te."
-          text="Anche chi oggi non ti cerca può fermarsi davanti al dettaglio giusto. Ecco come quella curiosità può diventare una visita."
+          title="Cosa spinge chi guarda un reel a contattarti?"
+          text="Segui due esempi, dal dettaglio che ferma lo scroll alla domanda che può arrivare alla tua attività."
         />
         <div class="scenes">
-          <article>
-            <figure data-reveal="media">
-              <img
-                src={media + '/riprese-showroom.webp'}
-                loading="lazy"
-                width="1100"
-                height="733"
-                alt="Una videomaker riprende un artigiano mentre mostra l’incastro di un cassetto"
-              /><figcaption>Showroom</figcaption>
-            </figure><h3>Dal dettaglio del legno alla visita in negozio.</h3><p>
-              Mostri l’incastro di un cassetto. Una persona salva il video mentre arreda casa. Una
-              campagna nella tua zona le ricorda dove trovare il mobile e le permette di fissare una
-              visita.
-            </p>
-          </article>
-          <article>
-            <figure data-reveal="media">
-              <img
-                src={media + '/prima-lezione.webp'}
-                loading="lazy"
-                width="660"
-                height="825"
-                alt="Un’istruttrice mostra a una nuova allieva come prepararsi alla prima lezione di Pilates"
-              /><figcaption>Fitness</figcaption>
-            </figure><h3>Da «sarà adatto a me?» a una prova in studio.</h3><p>
-              Chi esita a iscriversi vede come accogli un nuovo allievo. Riconosce l’istruttrice,
-              scopre cosa portare e trova nel profilo il link per prenotare la prima lezione.
-            </p>
-          </article>
+          <fieldset class="journey-switch">
+            <legend class="visually-hidden">Scegli un esempio di percorso</legend>
+            {
+              journeys.map((journey, index) => (
+                <label>
+                  <>
+                    <input
+                      type="radio"
+                      class="visually-hidden"
+                      name="percorso-social"
+                      value={journey.id}
+                      checked={index === 0}
+                      aria-controls={'percorso-' + journey.id}
+                    />
+                    <span>{journey.sector}</span>
+                  </>
+                </label>
+              ))
+            }
+          </fieldset>
+          {
+            journeys.map((journey) => (
+              <article
+                class="journey"
+                id={'percorso-' + journey.id}
+                aria-labelledby={'titolo-' + journey.id}
+              >
+                <figure>
+                  <>
+                    <img
+                      src={media + '/' + journey.image}
+                      width={journey.width}
+                      height={journey.height}
+                      loading="lazy"
+                      decoding="async"
+                      alt={journey.alt}
+                    />
+                    <figcaption>{journey.sector}</figcaption>
+                  </>
+                  <div class="journey-message">
+                    <>
+                      <span>Una domanda possibile</span>
+                      <p>«{journey.message}»</p>
+                    </>
+                  </div>
+                </figure>
+                <div class="journey-story">
+                  <h3 id={'titolo-' + journey.id}>{journey.title}</h3>
+                  <ol>
+                    {journey.steps.map(([title, body]) => (
+                      <li>
+                        <strong>{title}</strong>
+                        <p>{body}</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <Button href="#analisi">
+                    {journey.cta} <IconArrowUpRight aria-hidden="true" />
+                  </Button>
+                </div>
+              </article>
+            ))
+          }
         </div>
-        <Button href="#analisi"
-          >Troviamo la storia della tua attività <IconArrowUpRight aria-hidden="true" /></Button
-        >
       </section>
     </Container>
     <section id="prima-dopo" class="proof" aria-labelledby="proof-title">
@@ -1008,44 +1091,150 @@ const comparison = [
   .proof {
     padding-block: clamp(3.8rem, 7vw, 8rem);
   }
-  .scenes {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: clamp(1.25rem, 3vw, 3rem);
-    margin: 2.2rem 0;
-  }
   .social figure,
   .social dl,
   .social dd {
     margin: 0;
   }
-  .scenes figure {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
+  .scenes {
+    margin-top: clamp(1.5rem, 3vw, 2.6rem);
   }
-  .scenes img {
-    width: 100%;
-    height: clamp(15rem, 28vw, 27rem);
-    object-fit: cover;
-  }
-  .scenes figcaption {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
+  .journey-switch {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
     border-radius: 2rem;
-    background: white;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.8rem;
+    background: var(--nm-color-canvas);
+  }
+  .journey-switch label {
+    cursor: pointer;
+    position: relative;
+  }
+  .journey-switch label span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0.65rem 1.5rem;
+    border-radius: inherit;
     font-weight: 600;
   }
-  .scenes h3 {
-    font-size: clamp(1.55rem, 2.5vw, 2.8rem);
-    line-height: 1.1;
-    letter-spacing: -0.05em;
-    margin: 1.15rem 0 0.65rem;
+  .journey-switch label {
+    border-radius: 2rem;
   }
-  .scenes p,
+  .journey-switch input:checked + span {
+    color: white;
+    background: var(--nm-color-blue-deep);
+  }
+  .journey-switch input:focus-visible + span {
+    outline: 3px solid var(--nm-color-blue);
+    outline-offset: 2px;
+  }
+  .scenes:has(input[value='showroom']:checked) #percorso-fitness,
+  .scenes:has(input[value='fitness']:checked) #percorso-showroom {
+    display: none;
+  }
+  .journey {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    border-radius: 1.35rem;
+    overflow: hidden;
+    background: var(--nm-color-blue-soft);
+  }
+  .journey figure {
+    position: relative;
+    isolation: isolate;
+    min-height: 22rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: clamp(1rem, 2.2vw, 2.1rem);
+  }
+  .journey figure > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  .journey figure::after {
+    content: '';
+    position: absolute;
+    inset: 53% 0 0;
+    background: linear-gradient(transparent, #0b183e91);
+    z-index: -1;
+  }
+  .journey figcaption {
+    background: white;
+    border-radius: 2rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .journey-message {
+    max-width: 32ch;
+    background: white;
+    border-radius: 1rem 1rem 1rem 0.18rem;
+    padding: 0.8rem 1rem;
+    box-shadow: 0 7px 20px #091a3026;
+  }
+  .journey-message span {
+    color: var(--nm-color-blue-deep);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  .journey-message p {
+    margin: 0.25rem 0 0;
+    line-height: 1.35;
+    font-weight: 550;
+  }
+  .journey-story {
+    padding: clamp(1.4rem, 3.2vw, 3.4rem);
+    align-self: center;
+  }
+  .journey-story h3 {
+    font-size: clamp(1.65rem, 2.65vw, 2.9rem);
+    line-height: 1.07;
+    letter-spacing: -0.045em;
+    margin: 0;
+  }
+  .journey-story ol {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+  }
+  .journey-story li {
+    position: relative;
+    padding: 0 0 1.1rem 1.35rem;
+    border-left: 1px solid #a5b9eb;
+  }
+  .journey-story li:last-child {
+    padding-bottom: 0;
+    border-color: transparent;
+  }
+  .journey-story li::before {
+    content: '';
+    position: absolute;
+    left: -0.32rem;
+    top: 0.4rem;
+    width: 0.57rem;
+    height: 0.57rem;
+    border-radius: 50%;
+    background: var(--nm-color-blue);
+  }
+  .journey-story li strong {
+    font-size: 1.03rem;
+  }
+  .journey-story li p {
+    margin-top: 0.25rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: var(--nm-color-ink-2);
+  }
   .bodycopy,
   .method dd {
     line-height: 1.6;
@@ -1267,17 +1456,15 @@ const comparison = [
       bottom: 3.3rem;
     }
     .split,
-    .scenes {
+    .journey {
       grid-template-columns: minmax(0, 1fr);
     }
-    .scenes {
-      gap: 2rem;
-    }
-    .scenes img {
-      height: auto;
-      max-height: 24rem;
+    .journey figure {
+      min-height: 0;
       aspect-ratio: 1.35;
-      object-fit: cover;
+    }
+    #percorso-fitness figure > img {
+      object-position: 50% 35%;
     }
   }
   @media (max-width: 420px) {
