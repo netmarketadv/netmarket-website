@@ -99,3 +99,23 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   await page.reload();
   expect(await conversions()).toBe(0);
 });
+
+test('keeps navigation and post previews inside the landing', async ({ page }) => {
+  await page.goto(landing);
+  const rail = page.getByRole('region', { name: 'Carosello dei post' });
+  await expect(rail.locator('figure:not([aria-hidden]) figcaption')).toHaveText([
+    'MMM',
+    'Giraldin',
+    'Raviez',
+    'BRB',
+    'Elettrofercasa',
+    'Pilates e altro',
+    'SCC'
+  ]);
+  await expect(page.locator('a[href]:not([href^="#"])')).toHaveCount(0);
+  await expect(page.locator('footer nav')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ingrandisci il profilo: Prima' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

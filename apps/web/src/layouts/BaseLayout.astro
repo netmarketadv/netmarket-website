@@ -85,7 +85,7 @@ const buildEnvironment = import.meta.env.PUBLIC_DEPLOY_ENV ?? 'local';
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <slot name="footer"><SiteFooter /></slot>
     <MotionController />
   </body>
 </html>

@@ -8,6 +8,8 @@ La hero usa i marchi SVG Instagram, Facebook e LinkedIn distribuiti su Wikimedia
 
 Le due scene editoriali, realizzate con ImageGen, illustrano una ripresa in showroom e l’accoglienza a una lezione di Pilates. I due screenshot ingrandibili di Pilates e Altro sono gli originali del master Netmarket 03. La scheda NØD illustra un esempio di presa in carico.
 
+Il carosello sotto la hero usa sette post del CMS, da MMM a SCC, in copie WebP locali. Si può mettere in pausa, trascinare o scorrere con la tastiera. Il movimento ridotto lascia lo scorrimento manuale. Logo, voto Google e footer sono privi di collegamenti in uscita. Il confronto si ingrandisce in dialogo e il modulo mostra l’informativa integrale Iubenda in pagina.
+
 ## Acquisizione
 
 Il form usa `POST /wp-json/netmarket/v1/forms/contact`. Il commerciale riceve nome, azienda, email, obiettivo, settore ed eventuale profilo. La provenienza usa la pagina senza query, con i cinque parametri UTM separati. La copia leggibile nel campo messaggio permette al commerciale di prendere in carico le richieste anche via email. Il backend della landing include i dettagli strutturati nel webhook dedicato. L’environment staging del workflow CMS usa il secret `SOCIAL_ANALYSIS_WEBHOOK_URL`, da valorizzare con una fonte attiva NØD.

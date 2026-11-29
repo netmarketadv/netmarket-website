@@ -10,6 +10,15 @@ import { googleTrust } from '@/data/home';
 const media = '/media/gestione-social';
 const channels = ['Instagram', 'Facebook', 'TikTok', 'LinkedIn'];
 const team = ['Greta', 'Enrico', 'Giacomo'];
+const posts = [
+  { client: 'MMM', file: 'mmm', color: '#aec8c7', tilt: '-3deg' },
+  { client: 'Giraldin', file: 'giraldin', color: '#7f96b5', tilt: '2deg' },
+  { client: 'Raviez', file: 'raviez', color: '#e8b9d8', tilt: '-2deg' },
+  { client: 'BRB', file: 'brb', color: '#79b9df', tilt: '3deg' },
+  { client: 'Elettrofercasa', file: 'elettrofercasa', color: '#c55453', tilt: '-3deg' },
+  { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
+  { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
+];
 const cases = [
   {
     label: 'Prima',
@@ -42,10 +51,11 @@ const cases = [
   <header slot="header" class="mast">
     <Container wide
       ><div class="nav">
-        <a href="/" aria-label="Netmarket home"
-          ><img src="/netmarket-logo.svg" width="140" height="40" alt="" /></a
-        ><Button href="#analisi">Parliamone <IconArrowUpRight aria-hidden="true" /></Button>
-      </div></Container>
+        <img src="/netmarket-logo.svg" width="140" height="40" alt="Netmarket" /><Button
+          href="#analisi">Parliamone <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </div></Container
+    >
   </header>
   <div class="social">
     <section id="apertura-social" class="hero" aria-labelledby="social-title">
@@ -91,10 +101,54 @@ const cases = [
               ))
             }</span
           ><div>
-            <span>Al tuo fianco, il team Netmarket</span><a href={googleTrust.profileHref}
-              ><b aria-hidden="true">★★★★★</b> {Number(googleTrust.rating)}/5 su Google</a>
+            <span>Al tuo fianco, il team Netmarket</span><span class="rating"
+              ><b aria-hidden="true">★★★★★</b> {Number(googleTrust.rating)}/5 su Google</span
+            >
           </div>
         </div>
+      </div>
+    </section>
+    <section class="post-strip" aria-label="Post realizzati per i nostri clienti">
+      <div
+        id="post-clienti"
+        class="post-viewport"
+        role="region"
+        aria-label="Carosello dei post"
+        tabindex="0"
+        data-infinite-rail
+        data-rail-touch-autoplay
+      >
+        <div class="post-track" data-infinite-rail-track>
+          {
+            [...posts, ...posts].map((post, index) => (
+              <figure
+                class="post-card"
+                style={{ '--frame': post.color, '--tilt': post.tilt }}
+                aria-hidden={index >= posts.length ? 'true' : undefined}
+                data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
+              >
+                <img
+                  src={media + '/post/' + post.file + '.webp'}
+                  width="600"
+                  height="780"
+                  alt=""
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  draggable="false"
+                />
+                <figcaption>{post.client}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+      <div class="post-controls">
+        <Button
+          type="button"
+          variant="secondary"
+          aria-controls="post-clienti"
+          data-toggle-posts
+          hidden>Pausa scorrimento</Button>
       </div>
     </section>
     <Container wide>
@@ -129,7 +183,8 @@ const cases = [
           </h2>
           <small
             >* Media calcolata considerando insieme i lead ricevuti dai nostri clienti nell’arco
-            della giornata.</small>
+            della giornata.</small
+          >
         </div>
       </section>
       <section id="percorsi-social" class="chapter" aria-labelledby="percorsi-title">
@@ -190,7 +245,8 @@ const cases = [
               schermate originali puoi confrontare cosa vede una persona che sta valutando la sua
               prima lezione.
             </p><Button href="#analisi"
-              >Guardiamo il tuo profilo <IconArrowUpRight aria-hidden="true" /></Button>
+              >Guardiamo il tuo profilo <IconArrowUpRight aria-hidden="true" /></Button
+            >
           </div>
           <div class="compare">
             {
@@ -198,8 +254,10 @@ const cases = [
                 <figure>
                   <>
                     <figcaption>{item.label}</figcaption>
-                    <a
-                      href={media + '/' + item.original}
+                    <button
+                      type="button"
+                      class="compare-zoom"
+                      data-zoom={media + '/' + item.original}
                       aria-label={'Ingrandisci il profilo: ' + item.label}
                     >
                       <img
@@ -209,13 +267,14 @@ const cases = [
                         height="700"
                         alt={item.alt}
                       />
-                    </a>
+                    </button>
                   </>
                 </figure>
               ))
             }
           </div>
-        </div></Container>
+        </div></Container
+      >
     </section>
     <Container wide
       ><section class="chapter split" id="metodo-social">
@@ -230,7 +289,8 @@ const cases = [
             fanno davvero. Da lì costruiamo qualcosa che valga la pena guardare, salvare o
             condividere.
           </p><Button href="#analisi"
-            >Scegliamo da dove ripartire <IconArrowUpRight aria-hidden="true" /></Button>
+            >Scegliamo da dove ripartire <IconArrowUpRight aria-hidden="true" /></Button
+          >
         </div>
         <dl class="method">
           <dt>Farti scoprire anche in organico</dt><dd>
@@ -265,7 +325,8 @@ const cases = [
               se il confronto è diventato un appuntamento. L’integrazione con NØD è attualmente
               inclusa nel progetto senza costi aggiuntivi.
             </p><Button href="#analisi"
-              >Seguiamo insieme i tuoi contatti <IconArrowUpRight aria-hidden="true" /></Button>
+              >Seguiamo insieme i tuoi contatti <IconArrowUpRight aria-hidden="true" /></Button
+            >
           </div>
           <figure class="record" data-reveal="up">
             <figcaption><strong>NØD</strong> Percorso di un contatto</figcaption><h3>
@@ -276,7 +337,8 @@ const cases = [
               </dd><dt>Prossimo passo</dt><dd><i></i> Appuntamento in negozio</dd>
             </dl>
           </figure>
-        </div></Container>
+        </div></Container
+      >
     </section>
     <section id="analisi" class="chapter">
       <Container wide
@@ -292,11 +354,173 @@ const cases = [
               capire da quale contenuto, pubblico o campagna ha senso partire.
             </p>
           </div><SocialAnalysisForm />
-        </div></Container>
+        </div></Container
+      >
     </section>
   </div>
+  <dialog class="photo-view" aria-label="Dettaglio del profilo Instagram">
+    <form method="dialog"><Button type="submit" autofocus>Chiudi</Button></form><img alt="" />
+  </dialog>
+  <footer slot="footer" class="landing-footer">
+    <Container wide
+      ><div>
+        <img src="/netmarket-logo.svg" width="120" height="34" alt="Netmarket" /><p>
+          Netmarket Srl · P.IVA e C.F. 03618730281<br />Viale della Navigazione Interna, 51/b ·
+          Padova
+        </p>
+      </div></Container>
+  </footer>
 </BaseLayout>
+<script>
+  import { initInfiniteHorizontalRails } from '@/lib/ui/infinite-horizontal-rail';
+  initInfiniteHorizontalRails();
+  const rail = document.querySelector<HTMLElement>('#post-clienti');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-posts]');
+  if (rail && toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const paused = rail.dataset.railPaused !== 'true';
+      rail.dataset.railPaused = String(paused);
+      toggle.textContent = paused ? 'Riprendi scorrimento' : 'Pausa scorrimento';
+    });
+  }
+  const dialog = document.querySelector<HTMLDialogElement>('.photo-view');
+  const photo = dialog?.querySelector('img');
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!dialog || !photo || !button.dataset.zoom) return;
+      photo.src = button.dataset.zoom;
+      photo.alt = button.querySelector('img')?.alt ?? '';
+      dialog.showModal();
+    });
+  });
+</script>
 <style>
+  .post-strip {
+    margin: 0 0 clamp(2rem, 5vw, 5rem);
+    background: #0a1016;
+    color: white;
+    padding-block: clamp(1rem, 3vw, 3rem) 1rem;
+  }
+  .post-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  .post-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .post-viewport.is-dragging {
+    cursor: grabbing;
+  }
+  .post-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    padding: 1.15rem 0 1.25rem 2vw;
+    isolation: isolate;
+  }
+  .social .post-card {
+    position: relative;
+    flex: none;
+    width: max(15vw, clamp(13rem, 22vw, 21rem));
+    aspect-ratio: 4/5;
+    margin-right: clamp(-2.5rem, -3vw, -1rem);
+    border: clamp(5px, 0.5vw, 8px) solid var(--frame);
+    border-radius: clamp(1.5rem, 2.7vw, 2.7rem);
+    overflow: hidden;
+    transform: rotate(var(--tilt));
+    background: var(--frame);
+    user-select: none;
+  }
+  .post-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .post-card figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 3rem 0.85rem 0.7rem;
+    color: white;
+    font-size: clamp(1.45rem, 2vw, 2.4rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    background: linear-gradient(transparent, #090a10bf);
+  }
+  .post-controls {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 3vw;
+  }
+  .post-controls [hidden] {
+    display: none;
+  }
+  .compare-zoom {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: zoom-in;
+    width: 100%;
+  }
+  .photo-view {
+    border: 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    max-height: 95vh;
+    max-width: 95vw;
+    margin: auto;
+  }
+  .photo-view::backdrop {
+    background: #080b16dd;
+  }
+  .photo-view form {
+    text-align: right;
+    margin-bottom: 0.5rem;
+  }
+  .photo-view img {
+    max-width: 100%;
+    max-height: 76vh;
+    display: block;
+    object-fit: contain;
+  }
+  .landing-footer {
+    border-top: 1px solid var(--nm-color-border);
+    padding: 2rem 0;
+  }
+  .landing-footer :global(.nm-container) > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .landing-footer p {
+    font-size: 0.85rem;
+    color: var(--nm-color-muted);
+  }
+  @media (max-width: 600px) {
+    .social .post-card {
+      width: 76vw;
+      margin-right: -7vw;
+    }
+    .post-track {
+      padding-left: 9vw;
+    }
+    .post-card figcaption {
+      font-size: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-controls {
+      display: none;
+    }
+  }
+
   .mast {
     border-bottom: 1px solid var(--nm-color-border);
   }
@@ -412,7 +636,7 @@ const cases = [
     font-size: 0.79rem;
     line-height: 1.5;
   }
-  .trust a {
+  .rating {
     display: block;
     color: inherit;
     text-underline-offset: 0.2em;

@@ -51,27 +51,28 @@ import '@/styles/forms.css';
       spellcheck="false"
     />
   </label>
+  <details class="form-privacy">
+    <summary>Leggi l’informativa privacy</summary>
+    <iframe
+      loading="lazy"
+      title="Informativa privacy integrale di Netmarket"
+      sandbox=""
+      referrerpolicy="no-referrer"
+      src="https://www.iubenda.com/privacy-policy/69986431/full-legal"></iframe>
+  </details>
   <label class="contact-form__check">
     <input name="privacyConsent" type="checkbox" required />
     <span
-      >Ho letto l’<a
-        href="https://www.iubenda.com/privacy-policy/69986431"
-        target="_blank"
-        rel="noopener noreferrer">informativa privacy</a
-      > e autorizzo il trattamento dei dati per essere ricontattato.</span
+      >Ho letto l’informativa privacy e autorizzo il trattamento dei dati per essere ricontattato.</span
     >
   </label>
   <div class="contact-form__footer">
     <Button type="submit" class="contact-form__submit" size="large" disabled>
-      <span data-submit-label>Parliamone</span><IconArrowRight
-        aria-hidden="true"
-      />
+      <span data-submit-label>Parliamone</span><IconArrowRight aria-hidden="true" />
     </Button>
   </div>
   <noscript
-    >Per inviare il modulo attiva JavaScript oppure scrivi a <a
-      href="mailto:segreteria@netmarket.it">segreteria@netmarket.it</a
-    >.</noscript
+    >Per inviare il modulo attiva JavaScript oppure scrivi a segreteria@netmarket.it.</noscript
   >
   <p class="contact-form__status" role="status" tabindex="-1" aria-live="polite"></p>
 </form>
@@ -166,3 +167,20 @@ import '@/styles/forms.css';
     });
   }
 </script>
+
+<style>
+  .form-privacy summary {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    width: fit-content;
+    padding-block: 0.5rem;
+  }
+  .form-privacy iframe {
+    display: block;
+    width: 100%;
+    height: min(55vh, 32rem);
+    border: 1px solid var(--nm-color-border);
+    background: white;
+  }
+</style>

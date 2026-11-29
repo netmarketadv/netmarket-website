@@ -35,6 +35,7 @@ function initRail(viewport: HTMLElement) {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const touchAutoplay = viewport.hasAttribute('data-rail-touch-autoplay');
   let autoplayPaused = false;
   let previousFrame = 0;
   let autoplayRemainder = 0;
@@ -108,6 +109,7 @@ function initRail(viewport: HTMLElement) {
   viewport.addEventListener(
     'touchstart',
     () => {
+      if (touchAutoplay) pause();
       state.backwardWrapEnabled = true;
       if (viewport.scrollLeft <= 0) viewport.scrollLeft = state.loopWidth;
     },
@@ -125,6 +127,10 @@ function initRail(viewport: HTMLElement) {
     true
   );
 
+  if (touchAutoplay) {
+    viewport.addEventListener('touchend', resumeLater, { passive: true });
+    viewport.addEventListener('touchcancel', resumeLater, { passive: true });
+  }
   let scrollFrame = 0;
   viewport.addEventListener(
     'scroll',
@@ -145,8 +151,8 @@ function initRail(viewport: HTMLElement) {
   );
 
   viewport.addEventListener('mouseenter', () => {
-    pointerInside = true;
-    pause();
+    pointerInside = finePointer.matches;
+    if (pointerInside) pause();
   });
   viewport.addEventListener('mouseleave', () => {
     pointerInside = false;
@@ -163,7 +169,7 @@ function initRail(viewport: HTMLElement) {
   });
   const restore = () => {
     previousFrame = 0;
-    pointerInside = viewport.matches(':hover');
+    pointerInside = finePointer.matches && viewport.matches(':hover');
     if (!document.hidden) resumeLater();
   };
   window.addEventListener('focus', restore);
@@ -207,7 +213,8 @@ function initRail(viewport: HTMLElement) {
       state.visible &&
       !autoplayPaused &&
       !state.dragging &&
-      finePointer.matches &&
+      (finePointer.matches || touchAutoplay) &&
+      viewport.dataset.railPaused !== 'true' &&
       !reducedMotion.matches &&
       !document.hidden
     ) {
