@@ -121,7 +121,6 @@ test('keeps navigation and post previews inside the landing', async ({ page }) =
   const comparison = page.locator('#prima-dopo');
   await expect(comparison).not.toContainText(/Pilates e altro/i);
   for (const phase of ['Prima', 'Dopo']) {
-    await comparison.locator('.phase-switch').getByText(phase, { exact: true }).click();
     const buttons = comparison.getByRole('group', { name: phase, exact: true }).getByRole('button');
     await expect(buttons).toHaveCount(3);
     for (const button of await buttons.all()) {
@@ -175,18 +174,15 @@ test('shows the lead illustration with reduced motion and no playback controls',
   await expect(page.getByRole('button', { name: /pausa|riprendi/i })).toHaveCount(0);
 });
 
-test('switches example journeys in place and takes both outcomes to the same form', async ({
-  page
-}) => {
+test('shows both examples before the lead metric and links to the call', async ({ page }) => {
   await page.goto(landing + '#percorsi-social');
   const section = page.locator('#percorsi-social');
-  for (const sector of ['Showroom', 'Fitness']) {
-    await section.locator('label').filter({ hasText: sector }).click();
-    const example = section.locator('article:visible');
-    await expect(example).toHaveCount(1);
-    await expect(example.locator('figcaption')).toHaveText(sector);
-    await expect(example.getByRole('listitem')).toHaveCount(3);
-    await example.getByRole('link').click();
-    await expect(page).toHaveURL(/#analisi$/);
+  await expect(section.locator('article:visible')).toHaveCount(2);
+  await expect(section.locator('+ .metric')).toHaveCount(1);
+  await section.getByRole('link').click();
+  await expect(page).toHaveURL(/#analisi$/);
+  for (const id of ['#metodo-social', '#analisi']) {
+    await expect(page.locator(id + ' .roster li')).toHaveCount(6);
+    await expect(page.locator(id + ' .roster')).toContainText('Elisa Sibelia');
   }
 });

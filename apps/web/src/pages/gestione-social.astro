@@ -6,6 +6,8 @@ import SectionHeading from '@/components/content/SectionHeading.astro';
 import SocialAnalysisForm from '@/components/forms/SocialAnalysisForm.astro';
 import Button from '@/components/ui/Button.astro';
 import { IconArrowUpRight, IconZoomIn } from '@tabler/icons-astro';
+import IconBubble from '@/components/ui/IconBubble.astro';
+import { teamMembers } from '@/data/team';
 import { googleTrust } from '@/data/home';
 
 const socialFaqs: [string, string][] = [
@@ -43,57 +45,13 @@ const posts = [
   { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
   { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
 ];
-const journeys = [
-  {
-    id: 'showroom',
-    sector: 'Showroom',
-    image: 'riprese-showroom.webp',
-    width: 1100,
-    height: 733,
-    alt: 'Un artigiano mostra alla camera l’incastro di un cassetto in legno.',
-    title: 'Dal dettaglio del mobile alla visita in showroom.',
-    steps: [
-      [
-        'Il reel',
-        'Apri un cassetto e mostri come è costruito. Chi sta arredando casa vede la venatura del rovere e salva il video per mostrarlo a chi sceglie con lui.'
-      ],
-      [
-        'La campagna locale',
-        'Un secondo contenuto mostra lo stesso mobile in due finiture e invita chi abita in zona a confrontarle dal vivo.'
-      ],
-      [
-        'Il contatto',
-        'Dal video si arriva all’agenda dello showroom. Chi prenota può indicare il mobile che vuole vedere, così prepari i campioni giusti.'
-      ]
-    ],
-    message: 'Possiamo passare sabato a vedere le due finiture in rovere?',
-    cta: 'Parliamo delle visite al tuo showroom'
-  },
-  {
-    id: 'fitness',
-    sector: 'Fitness',
-    image: 'prima-lezione.webp',
-    width: 660,
-    height: 825,
-    alt: 'Un’istruttrice di Pilates mostra a una nuova allieva come si prepara il reformer.',
-    title: 'Dal timore di iniziare alla prima prova in studio.',
-    steps: [
-      [
-        'Il reel',
-        'L’istruttrice accoglie una persona alla sua prima lezione e le mostra come regolare l’attrezzo. Anche chi parte da zero può immaginarsi al suo posto.'
-      ],
-      [
-        'Il profilo',
-        'Chi apre il profilo trova un post fissato con durata della prova, abbigliamento e orari per principianti. Può decidere se il corso fa per lui.'
-      ],
-      [
-        'Il contatto',
-        'Dal link in bio sceglie una fascia oraria e lascia un recapito. Il tuo team ha già le informazioni per confermare la prova.'
-      ]
-    ],
-    message: 'È la mia prima volta. C’è posto per una prova dopo il lavoro?',
-    cta: 'Parliamo delle prove nel tuo studio'
-  }
+const roster = [
+  ...teamMembers.map(({ displayName, fullName }) => ({
+    fullName,
+    displayName,
+    image: media + '/team-' + displayName.toLowerCase() + '.webp'
+  })),
+  { fullName: 'Elisa Sibelia', displayName: 'Elisa', image: '' }
 ];
 const arrivals = [
   { image: 'riprese-showroom.webp', detail: 'Appuntamento in showroom' },
@@ -107,7 +65,6 @@ const barHeights = [18, 23, 32, 47, 68, 93, 76, 58, 43, 31, 26, 22];
 const comparison = [
   {
     phase: 'Prima',
-    note: 'Volantini, inviti alla prova e conto alla rovescia.',
     posts: [
       'Volantino sui benefici del Pilates per la schiena, con esercizio guidato e invito a prenotare.',
       'Una persona in plank sotto il titolo «Il Pilates è anche per te!».',
@@ -116,7 +73,6 @@ const comparison = [
   },
   {
     phase: 'Dopo',
-    note: 'Domande, dettagli del metodo e voci di chi si allena.',
     posts: [
       '«Cosa dovresti sapere prima di iniziare Pilates»: coordinazione, muscoli e costanza.',
       'Primo piano delle molle di un reformer con il titolo «Non tutte le molle sono uguali».',
@@ -258,6 +214,49 @@ const comparison = [
       </section>
     </div>
     <Container wide>
+      <section id="percorsi-social" class="chapter" aria-labelledby="percorsi-title">
+        <SectionHeading
+          id="percorsi-title"
+          reveal
+          eyebrow="Dal reel al contatto"
+          title="Prima ti scoprono. Poi si immaginano da te."
+          text="Anche chi oggi non ti cerca può fermarsi davanti al dettaglio giusto. Ecco come quella curiosità può diventare una visita."
+        />
+        <div class="scenes">
+          <article>
+            <figure data-reveal="media">
+              <img
+                src={media + '/riprese-showroom.webp'}
+                loading="lazy"
+                width="1100"
+                height="733"
+                alt="Una videomaker riprende un artigiano mentre mostra l’incastro di un cassetto"
+              /><figcaption>Showroom</figcaption>
+            </figure><h3>Dal dettaglio del legno alla visita in negozio.</h3><p>
+              Mostri l’incastro di un cassetto. Una persona salva il video mentre arreda casa. Una
+              campagna nella tua zona le ricorda dove trovare il mobile e le permette di fissare una
+              visita.
+            </p>
+          </article>
+          <article>
+            <figure data-reveal="media">
+              <img
+                src={media + '/prima-lezione.webp'}
+                loading="lazy"
+                width="660"
+                height="825"
+                alt="Un’istruttrice mostra a una nuova allieva come prepararsi alla prima lezione di Pilates"
+              /><figcaption>Fitness</figcaption>
+            </figure><h3>Da «sarà adatto a me?» a una prova in studio.</h3><p>
+              Chi esita a iscriversi vede come accogli un nuovo allievo. Riconosce l’istruttrice,
+              scopre cosa portare e trova nel profilo il link per prenotare la prima lezione.
+            </p>
+          </article>
+        </div>
+        <Button href="#analisi"
+          >Troviamo la storia della tua attività <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </section>
       <section class="metric" aria-labelledby="metric-title">
         <div class="lead-stage" aria-hidden="true">
           <div class="lead-track" data-stops={arrivals.length}>
@@ -306,80 +305,6 @@ const comparison = [
           </p>
         </div>
       </section>
-      <section id="percorsi-social" class="chapter" aria-labelledby="percorsi-title">
-        <SectionHeading
-          id="percorsi-title"
-          reveal
-          eyebrow="Dal reel al contatto"
-          title="Cosa spinge chi guarda un reel a contattarti?"
-          text="Segui due esempi, dal dettaglio che ferma lo scroll alla domanda che può arrivare alla tua attività."
-        />
-        <div class="scenes">
-          <fieldset class="journey-switch">
-            <legend class="visually-hidden">Scegli un esempio di percorso</legend>
-            {
-              journeys.map((journey, index) => (
-                <label>
-                  <>
-                    <input
-                      type="radio"
-                      class="visually-hidden"
-                      name="percorso-social"
-                      value={journey.id}
-                      checked={index === 0}
-                      aria-controls={'percorso-' + journey.id}
-                    />
-                    <span>{journey.sector}</span>
-                  </>
-                </label>
-              ))
-            }
-          </fieldset>
-          {
-            journeys.map((journey) => (
-              <article
-                class="journey"
-                id={'percorso-' + journey.id}
-                aria-labelledby={'titolo-' + journey.id}
-              >
-                <figure>
-                  <>
-                    <img
-                      src={media + '/' + journey.image}
-                      width={journey.width}
-                      height={journey.height}
-                      loading="lazy"
-                      decoding="async"
-                      alt={journey.alt}
-                    />
-                    <figcaption>{journey.sector}</figcaption>
-                  </>
-                  <div class="journey-message">
-                    <>
-                      <span>Una domanda possibile</span>
-                      <p>«{journey.message}»</p>
-                    </>
-                  </div>
-                </figure>
-                <div class="journey-story">
-                  <h3 id={'titolo-' + journey.id}>{journey.title}</h3>
-                  <ol>
-                    {journey.steps.map(([title, body]) => (
-                      <li>
-                        <strong>{title}</strong>
-                        <p>{body}</p>
-                      </li>
-                    ))}
-                  </ol>
-                  <Button href="#analisi">
-                    {journey.cta} <IconArrowUpRight aria-hidden="true" />
-                  </Button>
-                </div>
-              </article>
-            ))
-          }
-        </div>
-      </section>
     </Container>
     <section id="prima-dopo" class="proof" aria-labelledby="proof-title">
       <Container wide>
@@ -390,46 +315,17 @@ const comparison = [
             eyebrow="Prima e dopo"
             title="Stesso studio. Un altro modo di raccontarlo."
           />
-          <p>
-            Prima i post invitavano a prenotare. Ora aiutano anche a scegliere: cosa aspettarsi
-            dalla prima lezione, come funziona un attrezzo, cosa racconta chi ha già provato.
-          </p>
         </div>
         <div class="compare">
-          <fieldset class="phase-switch">
-            <legend class="visually-hidden">Scegli i post da confrontare</legend>
-            {
-              comparison.map(({ phase }, i) => (
-                <label>
-                  <>
-                    <input
-                      class="visually-hidden"
-                      type="radio"
-                      name="fase-confronto"
-                      value={phase}
-                      checked={i === 0}
-                      aria-controls={'post-' + phase.toLowerCase()}
-                    />
-                    <span>{phase}</span>
-                  </>
-                </label>
-              ))
-            }
-          </fieldset>
           {
-            comparison.map(({ phase, note, posts }) => (
+            comparison.map(({ phase, posts }) => (
               <div
                 class="compare-group"
                 role="group"
                 aria-label={phase}
                 id={'post-' + phase.toLowerCase()}
               >
-                <div class="compare-heading">
-                  <>
-                    <h3>{phase}</h3>
-                    <p>{note}</p>
-                  </>
-                </div>
+                <h3>{phase}</h3>
                 <div class="compare-rail">
                   {posts.map((alt, index) => {
                     const path = media + '/confronto/' + phase.toLowerCase() + '-' + (index + 1);
@@ -464,9 +360,6 @@ const comparison = [
                     );
                   })}
                 </div>
-                <p class="compare-position">
-                  <span data-position>1</span> di {posts.length}
-                </p>
               </div>
             ))
           }
@@ -488,22 +381,38 @@ const comparison = [
             Se hai già pubblicato senza vedere risultati, ripartiamo da una domanda che i clienti ti
             fanno davvero. Da lì costruiamo qualcosa che valga la pena guardare, salvare o
             condividere.
-          </p><Button href="#analisi"
+          </p><ul class="roster" aria-label="Il team Netmarket">
+            {
+              roster.map(({ fullName, displayName, image }) => (
+                <li title={fullName}>
+                  {image ? (
+                    <img src={image} width="80" height="80" alt="" loading="lazy" />
+                  ) : (
+                    <b aria-hidden="true">ES</b>
+                  )}
+                  <>
+                    <span aria-hidden="true">{displayName}</span>
+                    <span class="visually-hidden">{fullName}</span>
+                  </>
+                </li>
+              ))
+            }
+          </ul><Button href="#analisi"
             >Scegliamo da dove ripartire <IconArrowUpRight aria-hidden="true" /></Button
           >
         </div>
         <dl class="method">
-          <dt>Farti scoprire anche in organico</dt><dd>
+          <dt><IconBubble name="search" size="sm" />Farti scoprire anche in organico</dt><dd>
             Tu ci indichi prodotti, persone e priorità. Noi prepariamo il calendario, veniamo da te,
             giriamo e pubblichiamo. Un contenuto utile può viaggiare anche senza budget
             pubblicitario.
           </dd>
-          <dt>Raggiungere chi può sceglierti</dt><dd>
+          <dt><IconBubble name="users" size="sm" />Raggiungere chi può sceglierti</dt><dd>
             Quando serve, ampliamo la distribuzione con Meta, Google o TikTok. Per chi vende online,
             colleghiamo i contenuti alle schede prodotto su Shopify, WooCommerce o sul negozio già
             attivo.
           </dd>
-          <dt>Capire su cosa investire</dt><dd>
+          <dt><IconBubble name="chart" size="sm" />Capire su cosa investire</dt><dd>
             Con un referente segui quali contenuti portano conversazioni, appuntamenti o vendite. Da
             lì decidiamo il mese successivo. Il progetto è modulare e il preventivo distingue
             gestione e budget media.
@@ -530,12 +439,30 @@ const comparison = [
               reveal
               eyebrow="Prima videochiamata gratuita"
               title="Parliamo dei social della tua attività."
+              tone="inverse"
             /><p class="bodycopy">
-              Bastano due righe su come usi i social oggi e su cosa vorresti cambiare. Ti scriveremo
-              via email per scegliere insieme giorno e ora della videochiamata.
-            </p><p class="bodycopy">
-              In chiamata ci conosciamo, parliamo dei clienti che vuoi raggiungere e capiamo insieme
-              da dove partire.
+              Come trovi clienti oggi? Raccontaci cosa vorresti cambiare. Ti scriveremo via email
+              per fissare una videochiamata gratuita e capire insieme da dove partire.
+            </p>
+            <ul class="roster roster-compact" aria-label="Il team Netmarket">
+              {
+                roster.map(({ fullName, displayName, image }) => (
+                  <li title={fullName}>
+                    {image ? (
+                      <img src={image} width="80" height="80" alt="" loading="lazy" />
+                    ) : (
+                      <b aria-hidden="true">ES</b>
+                    )}
+                    <>
+                      <span aria-hidden="true">{displayName}</span>
+                      <span class="visually-hidden">{fullName}</span>
+                    </>
+                  </li>
+                ))
+              }
+            </ul><p class="call-rating">
+              <b aria-hidden="true">★★★★★</b>
+              {Number(googleTrust.rating)}/5 su Google
             </p>
           </div><SocialAnalysisForm />
         </div></Container
@@ -586,47 +513,6 @@ const comparison = [
         activate(first);
       };
     });
-  }
-  const comparisonRoot = document.querySelector<HTMLElement>('.compare');
-  if (comparisonRoot) {
-    const panels = Array.from(comparisonRoot.querySelectorAll<HTMLElement>('.compare-group'));
-    const selector = comparisonRoot.querySelectorAll<HTMLInputElement>('input[type=radio]');
-    const galleries = panels.map((panel) => panel.querySelector<HTMLElement>('.compare-rail')!);
-    const closestPost = (gallery: HTMLElement) => {
-      const centre = gallery.scrollLeft + gallery.clientWidth / 2;
-      return Array.from(gallery.children).reduce((best, item, index, items) => {
-        const distance = (el: Element) =>
-          Math.abs((el as HTMLElement).offsetLeft + (el as HTMLElement).offsetWidth / 2 - centre);
-        return distance(item) < distance(items[best]!) ? index : best;
-      }, 0);
-    };
-    let active = 0;
-    panels[0]?.setAttribute('data-selected', '');
-    comparisonRoot.dataset.enhanced = '';
-    galleries.forEach((gallery, index) => {
-      const position = panels[index]?.querySelector('[data-position]');
-      gallery.addEventListener(
-        'scroll',
-        () => {
-          if (position && gallery.clientWidth)
-            position.textContent = String(closestPost(gallery) + 1);
-        },
-        { passive: true }
-      );
-    });
-    selector.forEach((radio, index) =>
-      radio.addEventListener('change', () => {
-        const current = closestPost(galleries[active]!);
-        panels[active]?.removeAttribute('data-selected');
-        panels[index]?.setAttribute('data-selected', '');
-        active = index;
-        const gallery = galleries[index]!;
-        const card = gallery.children[current] as HTMLElement;
-        gallery.scrollLeft = card.offsetLeft + (card.offsetWidth - gallery.clientWidth) / 2;
-        const position = panels[index]?.querySelector('[data-position]');
-        if (position) position.textContent = String(current + 1);
-      })
-    );
   }
   const dialog = document.querySelector<HTMLDialogElement>('.photo-view');
   const photo = dialog?.querySelector('img');
@@ -1103,150 +989,44 @@ const comparison = [
   .proof {
     padding-block: clamp(3.8rem, 7vw, 8rem);
   }
+  .scenes {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(1.25rem, 3vw, 3rem);
+    margin: 2.2rem 0;
+  }
   .social figure,
   .social dl,
   .social dd {
     margin: 0;
   }
-  .scenes {
-    margin-top: clamp(1.5rem, 3vw, 2.6rem);
-  }
-  .journey-switch {
-    border: 0;
-    padding: 0;
-    margin: 0 0 1.25rem;
-    display: flex;
-    gap: 0.25rem;
-    width: fit-content;
-    border-radius: 2rem;
-    background: var(--nm-color-canvas);
-  }
-  .journey-switch label {
-    cursor: pointer;
+  .scenes figure {
     position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
   }
-  .journey-switch label span {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    padding: 0.65rem 1.5rem;
-    border-radius: inherit;
+  .scenes img {
+    width: 100%;
+    height: clamp(15rem, 28vw, 27rem);
+    object-fit: cover;
+  }
+  .scenes figcaption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    border-radius: 2rem;
+    background: white;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
     font-weight: 600;
   }
-  .journey-switch label {
-    border-radius: 2rem;
+  .scenes h3 {
+    font-size: clamp(1.55rem, 2.5vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+    margin: 1.15rem 0 0.65rem;
   }
-  .journey-switch input:checked + span {
-    color: white;
-    background: var(--nm-color-blue-deep);
-  }
-  .journey-switch input:focus-visible + span {
-    outline: 3px solid var(--nm-color-blue);
-    outline-offset: 2px;
-  }
-  .scenes:has(input[value='showroom']:checked) #percorso-fitness,
-  .scenes:has(input[value='fitness']:checked) #percorso-showroom {
-    display: none;
-  }
-  .journey {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    border-radius: 1.35rem;
-    overflow: hidden;
-    background: var(--nm-color-blue-soft);
-  }
-  .journey figure {
-    position: relative;
-    isolation: isolate;
-    min-height: 22rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: clamp(1rem, 2.2vw, 2.1rem);
-  }
-  .journey figure > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -2;
-  }
-  .journey figure::after {
-    content: '';
-    position: absolute;
-    inset: 53% 0 0;
-    background: linear-gradient(transparent, #0b183e91);
-    z-index: -1;
-  }
-  .journey figcaption {
-    background: white;
-    border-radius: 2rem;
-    padding: 0.4rem 0.85rem;
-    font-size: 0.8rem;
-    font-weight: 650;
-  }
-  .journey-message {
-    max-width: 32ch;
-    background: white;
-    border-radius: 1rem 1rem 1rem 0.18rem;
-    padding: 0.8rem 1rem;
-    box-shadow: 0 7px 20px #091a3026;
-  }
-  .journey-message span {
-    color: var(--nm-color-blue-deep);
-    font-size: 0.8rem;
-    font-weight: 650;
-  }
-  .journey-message p {
-    margin: 0.25rem 0 0;
-    line-height: 1.35;
-    font-weight: 550;
-  }
-  .journey-story {
-    padding: clamp(1.4rem, 3.2vw, 3.4rem);
-    align-self: center;
-  }
-  .journey-story h3 {
-    font-size: clamp(1.65rem, 2.65vw, 2.9rem);
-    line-height: 1.07;
-    letter-spacing: -0.045em;
-    margin: 0;
-  }
-  .journey-story ol {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0;
-  }
-  .journey-story li {
-    position: relative;
-    padding: 0 0 1.1rem 1.35rem;
-    border-left: 1px solid #a5b9eb;
-  }
-  .journey-story li:last-child {
-    padding-bottom: 0;
-    border-color: transparent;
-  }
-  .journey-story li::before {
-    content: '';
-    position: absolute;
-    left: -0.32rem;
-    top: 0.4rem;
-    width: 0.57rem;
-    height: 0.57rem;
-    border-radius: 50%;
-    background: var(--nm-color-blue);
-  }
-  .journey-story li strong {
-    font-size: 1.03rem;
-  }
-  .journey-story li p {
-    margin-top: 0.25rem;
-    font-size: 0.96rem;
-    line-height: 1.5;
-    color: var(--nm-color-ink-2);
-  }
+  .scenes p,
   .bodycopy,
   .method dd {
     line-height: 1.6;
@@ -1263,54 +1043,52 @@ const comparison = [
     gap: clamp(2.4rem, 7vw, 8rem);
   }
   .proof {
-    background: var(--nm-color-blue-soft);
-  }
-  .proof-intro {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    align-items: end;
-    gap: clamp(1.25rem, 5vw, 6rem);
-  }
-  .proof-intro > p,
-  .compare-heading p {
-    max-width: 42ch;
-    line-height: 1.5;
-    color: var(--nm-color-ink-2);
+    background: linear-gradient(white, #f1f5ff 55%, white);
   }
   .compare {
     display: grid;
-    gap: 1.25rem;
-    margin: clamp(1.75rem, 4vw, 4rem) 0 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 7rem);
+    margin: 2.5rem auto;
+    max-width: 74rem;
   }
-  .compare-group {
-    display: grid;
-    grid-template-columns: minmax(8rem, 0.8fr) repeat(3, minmax(0, 1fr));
-    align-items: center;
-    gap: clamp(0.75rem, 1.8vw, 2rem);
-    padding: clamp(1rem, 2.2vw, 2rem);
-    background: white;
-    border-radius: 1.25rem;
-  }
-  .compare-group:last-child {
-    background: #102551;
-    color: white;
-  }
-  .compare-heading h3 {
-    font-size: clamp(2rem, 3.6vw, 4.5rem);
+  .compare-group h3 {
+    text-align: center;
+    font-size: clamp(1.7rem, 3vw, 3rem);
     letter-spacing: -0.05em;
-    font-weight: 540;
-    line-height: 1.1;
-    color: inherit;
+    margin-bottom: 1rem;
   }
-  .compare-heading p {
-    font-size: 0.95rem;
-    margin-top: 0.6rem;
-  }
-  .compare-group:last-child .compare-heading p {
-    color: #dae6ff;
+  .compare-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.55rem, 1vw, 1rem);
+    align-items: center;
   }
   .post-reveal {
+    grid-column: span 2;
     min-width: 0;
+  }
+  .post-reveal:first-child {
+    grid-column: 2 / span 2;
+  }
+  .post-reveal:first-child button {
+    transform: rotate(-2deg);
+  }
+  .post-reveal:last-child button {
+    transform: rotate(2deg);
+  }
+  .compare-group:last-child .post-reveal:first-child button {
+    transform: rotate(2deg);
+  }
+  .compare-group:last-child .post-reveal:last-child button {
+    transform: rotate(-2deg);
+  }
+  @media (max-width: 740px) {
+    .compare {
+      grid-template-columns: 1fr;
+      max-width: 30rem;
+      gap: 3rem;
+    }
   }
   .compare-zoom {
     display: block;
@@ -1341,94 +1119,6 @@ const comparison = [
     width: 1.7rem;
     height: 1.7rem;
   }
-  .phase-switch,
-  .compare-position {
-    display: none;
-  }
-  .compare-rail {
-    display: contents;
-  }
-  @media (max-width: 740px) {
-    .proof-intro {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-    .compare {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.85rem;
-    }
-    .compare[data-enhanced] .phase-switch {
-      display: flex;
-      justify-self: center;
-      border: 1px solid var(--nm-color-border);
-      background: white;
-      border-radius: 2rem;
-      padding: 0.22rem;
-      margin: 0;
-    }
-    .phase-switch label {
-      cursor: pointer;
-    }
-    .phase-switch label span {
-      display: grid;
-      place-items: center;
-      min-height: 44px;
-      padding: 0 1.6rem;
-      border-radius: 2rem;
-      font-weight: 600;
-    }
-    .phase-switch input:checked + span {
-      background: var(--nm-color-blue-deep);
-      color: white;
-    }
-    .phase-switch input:focus-visible + span {
-      outline: 3px solid var(--nm-color-blue);
-      outline-offset: 2px;
-    }
-    .compare[data-enhanced] .compare-group:not([data-selected]) {
-      display: none;
-    }
-    .compare-group {
-      display: block;
-      padding: 1.25rem 0 0.85rem;
-      min-width: 0;
-    }
-    .compare-heading {
-      padding: 0 7% 0.85rem;
-    }
-    .compare[data-enhanced] .compare-heading h3 {
-      display: none;
-    }
-    .compare-heading p {
-      margin: 0;
-    }
-    .compare-rail {
-      position: relative;
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 100%;
-      align-items: center;
-      gap: 0.65rem;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity;
-      padding: 0.35rem 7% 0.75rem;
-      scrollbar-width: thin;
-    }
-    .compare-rail .post-reveal {
-      scroll-snap-align: center;
-    }
-    .compare-position {
-      display: block;
-      font-size: 0.8rem;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-      margin: 0.4rem 0 0;
-    }
-    .compare:not([data-enhanced]) .compare-position {
-      display: none;
-    }
-  }
   .method dt {
     border-top: 1px solid var(--nm-color-border);
     padding-top: 1.2rem;
@@ -1437,6 +1127,78 @@ const comparison = [
   }
   .method dd {
     padding: 0.5rem 0 1.5rem;
+  }
+  .roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 2rem;
+  }
+  .roster li {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+  .roster img,
+  .roster b {
+    width: clamp(2.6rem, 4.2vw, 4rem);
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .roster b {
+    display: grid;
+    place-items: center;
+    background: var(--nm-color-blue);
+    color: white;
+    font-size: 1rem;
+  }
+  .roster-compact {
+    gap: 0;
+    margin: 1.6rem 0 0.6rem;
+  }
+  .roster-compact li + li {
+    margin-left: -0.5rem;
+  }
+  .roster-compact img,
+  .roster-compact b {
+    border: 2px solid var(--nm-color-blue-deep);
+  }
+  .roster-compact span[aria-hidden] {
+    display: none;
+  }
+  .call-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: white;
+  }
+  .call-rating b {
+    letter-spacing: 0.08em;
+    color: #ffcc70;
+  }
+  .method dt {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  #analisi {
+    background:
+      radial-gradient(ellipse at top left, #234780, transparent 65%), var(--nm-color-blue-deep);
+  }
+  #analisi .bodycopy {
+    color: #e1eaff;
+  }
+  #analisi :global(.contact-form) {
+    border-radius: 1.5rem;
+    background: white;
+    padding: clamp(1.2rem, 3vw, 3rem);
+    margin: 0;
+    min-width: 0;
   }
   #analisi .split {
     align-items: start;
@@ -1468,15 +1230,17 @@ const comparison = [
       bottom: 3.3rem;
     }
     .split,
-    .journey {
+    .scenes {
       grid-template-columns: minmax(0, 1fr);
     }
-    .journey figure {
-      min-height: 0;
-      aspect-ratio: 1.35;
+    .scenes {
+      gap: 2rem;
     }
-    #percorso-fitness figure > img {
-      object-position: 50% 35%;
+    .scenes img {
+      height: auto;
+      max-height: 24rem;
+      aspect-ratio: 1.35;
+      object-fit: cover;
     }
   }
   @media (max-width: 420px) {
