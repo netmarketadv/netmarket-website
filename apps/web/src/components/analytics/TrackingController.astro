@@ -137,7 +137,7 @@ const trackingEnabled = isTrackingEnabled(env);
   const pendingLeadForm = sessionStorage.getItem('nm_generate_lead_pending');
   if (
     path === '/grazie/' &&
-    (pendingLeadForm === 'contact-page' || pendingLeadForm === 'advertising-hero' || pendingLeadForm === 'advertising-landing' || pendingLeadForm === 'advertising-landing-v2')
+    (pendingLeadForm === 'gestione-social' || pendingLeadForm === 'contact-page' || pendingLeadForm === 'advertising-hero' || pendingLeadForm === 'advertising-landing' || pendingLeadForm === 'advertising-landing-v2')
   ) {
     sessionStorage.removeItem('nm_generate_lead_pending');
     pushEvent({ event: 'generate_lead', form_id: pendingLeadForm, lead_type: 'contact' });

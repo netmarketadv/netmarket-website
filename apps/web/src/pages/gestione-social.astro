@@ -1,0 +1,1259 @@
+---
+import FAQBlock from '@/components/blocks/FAQBlock.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/layout/Container.astro';
+import SectionHeading from '@/components/content/SectionHeading.astro';
+import SocialAnalysisForm from '@/components/forms/SocialAnalysisForm.astro';
+import Button from '@/components/ui/Button.astro';
+import { IconArrowUpRight, IconZoomIn } from '@tabler/icons-astro';
+import IconBubble from '@/components/ui/IconBubble.astro';
+import { teamMembers } from '@/data/team';
+import { googleTrust } from '@/data/home';
+
+const socialFaqs: [string, string][] = [
+  [
+    'Ho già provato a pubblicare e ho ricevuto pochi contatti. Cosa cambiereste?',
+    'Guardiamo insieme un tuo post e seguiamo il percorso di chi lo vede. Capisce cosa offri? Trova subito come prenotare o chiedere un prezzo? Se un reel porta visite al profilo ma nessuno ti scrive, partiremo da quel passaggio. Se invece ti scoprono le persone sbagliate, lavoreremo su argomenti e pubblico.'
+  ],
+  [
+    'Quanto tempo devo dedicarvi? Devo anche mettermi davanti alla camera?',
+    'Ci aiuti a scegliere cosa mostrare, concordi con noi le riprese in sede e dai il tuo riscontro ai contenuti. Calendario, montaggio, testi e pubblicazione li seguiamo noi. Se preferisci restare dietro le quinte, possiamo riprendere le tue mani al lavoro, un prodotto in uso o un collega che risponde a una domanda frequente.'
+  ],
+  [
+    'Quanto costa la gestione? Serve anche un budget pubblicitario?',
+    'Il preventivo dipende da quante riprese servono, quali contenuti realizziamo e quali canali seguiamo. Puoi partire con i contenuti organici. Se ha senso promuoverli, nel preventivo trovi separati il nostro compenso e la cifra destinata alle piattaforme: così sai quanto investi per produrre i contenuti e quanto per distribuirli.'
+  ],
+  [
+    'Quando capirò se i social mi stanno portando clienti?',
+    'Prima di partire scegliamo il risultato da seguire. Per uno showroom può essere una visita fissata: colleghiamo la richiesta al contenuto da cui arriva e verifichiamo con te se diventa un appuntamento o un preventivo. Già dalle prime richieste puoi valutarne la qualità. Per giudicare le vendite conta anche quanto tempo impiega il tuo cliente a decidere.'
+  ],
+  [
+    'Cosa succede dopo che compilo il modulo?',
+    'Ti scriviamo all’indirizzo che lasci nel modulo per concordare giorno e ora di una videochiamata gratuita. Ci racconti come trovi clienti oggi e cosa vorresti ottenere dai social. Se ha senso lavorare insieme, usiamo ciò che emerge dalla chiamata per prepararti una proposta.'
+  ]
+];
+const media = '/media/gestione-social';
+const channels = ['Instagram', 'Facebook', 'TikTok', 'LinkedIn'];
+const team = ['Greta', 'Enrico', 'Giacomo'];
+const posts = [
+  { client: 'MMM', file: 'mmm', color: '#aec8c7', tilt: '-3deg' },
+  { client: 'Giraldin', file: 'giraldin', color: '#7f96b5', tilt: '2deg' },
+  { client: 'Raviez', file: 'raviez', color: '#e8b9d8', tilt: '-2deg' },
+  { client: 'BRB', file: 'brb', color: '#79b9df', tilt: '3deg' },
+  { client: 'Netmarket', file: '', color: '#6a97ff', tilt: '1deg' },
+  { client: 'Elettrofercasa', file: 'elettrofercasa', color: '#c55453', tilt: '-3deg' },
+  { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
+  { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
+];
+const roster = [
+  ...teamMembers.map(({ displayName, fullName }) => ({
+    fullName,
+    displayName,
+    image: media + '/team-' + displayName.toLowerCase() + '.webp'
+  })),
+  { fullName: 'Elisa Sibelia', displayName: 'Elisa', image: '' }
+];
+const arrivals = [
+  { image: 'riprese-showroom.webp', detail: 'Appuntamento in showroom' },
+  { image: 'prima-lezione.webp', detail: 'Prenotazione di una prova' },
+  { image: 'post/giraldin.webp', detail: 'Richiesta di informazioni' },
+  { image: 'brb-shop.webp', detail: 'Contatto dal negozio online' }
+];
+// Neighbouring stops extend past both edges so the repeat has the same composition.
+const timelineStops = [...arrivals.slice(-2), ...arrivals, ...arrivals.slice(0, 3)];
+const barHeights = [18, 23, 32, 47, 68, 93, 76, 58, 43, 31, 26, 22];
+const comparison = [
+  {
+    phase: 'Prima',
+    posts: [
+      'Volantino sui benefici del Pilates per la schiena, con esercizio guidato e invito a prenotare.',
+      'Una persona in plank sotto il titolo «Il Pilates è anche per te!».',
+      'Grafica arancione con il conto alla rovescia: due giorni alla nuova stagione.'
+    ]
+  },
+  {
+    phase: 'Dopo',
+    posts: [
+      '«Cosa dovresti sapere prima di iniziare Pilates»: coordinazione, muscoli e costanza.',
+      'Primo piano delle molle di un reformer con il titolo «Non tutte le molle sono uguali».',
+      'Ritratto in studio con una testimonianza su affidabilità e professionalità.'
+    ]
+  }
+];
+---
+
+<BaseLayout
+  title="Gestione social per aziende | Netmarket"
+  description="Fatti scoprire da chi cerca un’attività come la tua. Contenuti, campagne e gestione dei contatti con il team Netmarket."
+  path="/gestione-social/"
+  motionMode="full"
+  socialImage={{
+    id: 0,
+    url: media + '/riprese-showroom.webp',
+    alt: 'Riprese in uno showroom',
+    width: 1100,
+    height: 733
+  }}
+>
+  <header slot="header" class="mast">
+    <Container wide
+      ><div class="nav">
+        <img src="/netmarket-logo.svg" width="140" height="40" alt="Netmarket" /><Button
+          href="#analisi">Parliamone <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </div></Container
+    >
+  </header>
+  <div class="social">
+    <div class="social-intro">
+      <section id="apertura-social" class="hero" aria-labelledby="social-title">
+        <ul class="brands" aria-label="Canali social">
+          {
+            channels.map((name) => (
+              <li class={name.toLowerCase()}>
+                <span data-reveal="scale">
+                  <img
+                    src={media + '/brand/' + name.toLowerCase() + '.svg'}
+                    width="64"
+                    height="64"
+                    alt={name}
+                  />
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="hero-copy">
+          <p class="kicker">Gestione social per aziende</p>
+          <h1 id="social-title" data-reveal="up">
+            Fatti conoscere.<br /><em>Fatti scegliere.</em>
+          </h1>
+          <p class="intro">
+            Il tuo prossimo cliente vuole vedere come lavori. Facciamoglielo scoprire sui social,
+            dal primo reel al primo appuntamento.
+          </p>
+          <Button href="#analisi" size="large" magnetic
+            >Lavoriamo insieme <IconArrowUpRight aria-hidden="true" /></Button
+          >
+          <div class="trust">
+            <span class="faces" aria-label="Il team Netmarket"
+              >{
+                team.map((name) => (
+                  <img
+                    src={media + '/team-' + name.toLowerCase() + '.webp'}
+                    width="40"
+                    height="40"
+                    alt={name}
+                  />
+                ))
+              }</span
+            ><div>
+              <span>Al tuo fianco, il team Netmarket</span><span class="rating"
+                ><b aria-hidden="true">★★★★★</b> {Number(googleTrust.rating)}/5 su Google</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="post-strip" aria-label="Post realizzati per i nostri clienti">
+        <div
+          id="post-clienti"
+          class="post-viewport"
+          role="region"
+          aria-label="Carosello dei post"
+          tabindex="0"
+          data-infinite-rail
+          data-rail-desktop-speed="24"
+          data-rail-centered
+          data-rail-touch-autoplay
+        >
+          <div class="post-track" data-infinite-rail-track>
+            {
+              [...posts, ...posts].map((post, index) => (
+                <figure
+                  class:list={['post-card', !post.file && 'post-invite']}
+                  style={{ '--frame': post.color, '--tilt': post.tilt }}
+                  aria-hidden={index >= posts.length ? 'true' : undefined}
+                  data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
+                >
+                  {post.file ? (
+                    <>
+                      <img
+                        src={media + '/post/' + post.file + '.webp'}
+                        width="600"
+                        height="780"
+                        alt=""
+                        loading={index < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable="false"
+                      />
+                      <figcaption>{post.client}</figcaption>
+                    </>
+                  ) : (
+                    <div class="invite-copy">
+                      <span>Netmarket</span>
+                      <strong>
+                        La tua attività,
+                        <br />
+                        qui.
+                      </strong>
+                      <Button
+                        href="#analisi"
+                        variant="inverse"
+                        tabindex={index >= posts.length ? -1 : undefined}
+                      >
+                        Lavoriamo insieme <IconArrowUpRight aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+    <Container wide>
+      <section id="percorsi-social" class="chapter" aria-labelledby="percorsi-title">
+        <SectionHeading
+          id="percorsi-title"
+          reveal
+          eyebrow="Dal reel al contatto"
+          title="Prima ti scoprono. Poi si immaginano da te."
+          text="Anche chi oggi non ti cerca può fermarsi davanti al dettaglio giusto. Ecco come quella curiosità può diventare una visita."
+        />
+        <div class="scenes">
+          <article>
+            <figure data-reveal="media">
+              <img
+                src={media + '/riprese-showroom.webp'}
+                loading="lazy"
+                width="1100"
+                height="733"
+                alt="Una videomaker riprende un artigiano mentre mostra l’incastro di un cassetto"
+              /><figcaption>Showroom</figcaption>
+            </figure><h3>Dal dettaglio del legno alla visita in negozio.</h3><p>
+              Mostri l’incastro di un cassetto. Una persona salva il video mentre arreda casa. Una
+              campagna nella tua zona le ricorda dove trovare il mobile e le permette di fissare una
+              visita.
+            </p>
+          </article>
+          <article>
+            <figure data-reveal="media">
+              <img
+                src={media + '/prima-lezione.webp'}
+                loading="lazy"
+                width="660"
+                height="825"
+                alt="Un’istruttrice mostra a una nuova allieva come prepararsi alla prima lezione di Pilates"
+              /><figcaption>Fitness</figcaption>
+            </figure><h3>Da «sarà adatto a me?» a una prova in studio.</h3><p>
+              Chi esita a iscriversi vede come accogli un nuovo allievo. Riconosce l’istruttrice,
+              scopre cosa portare e trova nel profilo il link per prenotare la prima lezione.
+            </p>
+          </article>
+        </div>
+        <Button href="#analisi"
+          >Troviamo la storia della tua attività <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </section>
+      <section class="metric" aria-labelledby="metric-title">
+        <div class="lead-stage" aria-hidden="true">
+          <div class="lead-track" data-stops={arrivals.length}>
+            {
+              timelineStops.map((stop, i) => (
+                <div
+                  class="lead-stop"
+                  data-current={(i - 2) % arrivals.length === 0 ? 'true' : undefined}
+                >
+                  <div class="lead-bars">
+                    {barHeights.map((height) => (
+                      <i style={{ height: height + '%' }} />
+                    ))}
+                  </div>
+                  <div class="lead-tile">
+                    <img
+                      src={media + '/' + stop.image}
+                      alt=""
+                      width="144"
+                      height="144"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="lead-notice">
+                    <>
+                      <span class="lead-check">✓</span>
+                      <span>
+                        <>
+                          <small>NØD CRM</small>
+                          <strong>Nuovo lead</strong>
+                          <span>{stop.detail}</span>
+                        </>
+                      </span>
+                    </>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <div class="metric-content">
+          <h2 id="metric-title">Ogni 4 minuti un nostro cliente riceve un lead.</h2>
+          <p>
+            Media dei lead ricevuti complessivamente dai nostri clienti nell’arco della giornata.
+          </p>
+        </div>
+      </section>
+    </Container>
+    <section id="prima-dopo" class="proof" aria-labelledby="proof-title">
+      <Container wide>
+        <div class="proof-intro">
+          <SectionHeading
+            id="proof-title"
+            reveal
+            eyebrow="Prima e dopo"
+            title="Stesso studio. Un altro modo di raccontarlo."
+          />
+        </div>
+        <div class="compare">
+          {
+            comparison.map(({ phase, posts }) => (
+              <div
+                class="compare-group"
+                role="group"
+                aria-label={phase}
+                id={'post-' + phase.toLowerCase()}
+              >
+                <h3>{phase}</h3>
+                <div class="compare-rail">
+                  {posts.map((alt, index) => {
+                    const path = media + '/confronto/' + phase.toLowerCase() + '-' + (index + 1);
+                    return (
+                      <div class="post-reveal" data-reveal="up" data-reveal-delay={index}>
+                        <button
+                          class="compare-zoom"
+                          type="button"
+                          data-zoom={path + '-originale.webp'}
+                          aria-label={
+                            'Ingrandisci ' +
+                            phase.toLowerCase() +
+                            ', post ' +
+                            (index + 1) +
+                            ': ' +
+                            alt
+                          }
+                        >
+                          <img
+                            src={path + '.webp'}
+                            width="540"
+                            height={phase === 'Prima' ? 540 : 675}
+                            alt={alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span class="zoom-symbol" aria-hidden="true">
+                            <IconZoomIn size={17} />
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <Button href="#analisi"
+          >Guardiamo il tuo profilo <IconArrowUpRight aria-hidden="true" /></Button
+        >
+      </Container>
+    </section>
+    <Container wide
+      ><section class="chapter split" id="metodo-social">
+        <div>
+          <SectionHeading
+            id="metodo-title"
+            reveal
+            eyebrow="Il tuo team social"
+            title="Tu conosci il mestiere. Noi sappiamo come mostrarlo."
+          /><p class="bodycopy">
+            Se hai già pubblicato senza vedere risultati, ripartiamo da una domanda che i clienti ti
+            fanno davvero. Da lì costruiamo qualcosa che valga la pena guardare, salvare o
+            condividere.
+          </p><ul class="roster" aria-label="Il team Netmarket">
+            {
+              roster.map(({ fullName, displayName, image }) => (
+                <li title={fullName}>
+                  {image ? (
+                    <img src={image} width="80" height="80" alt="" loading="lazy" />
+                  ) : (
+                    <b aria-hidden="true">ES</b>
+                  )}
+                  <>
+                    <span aria-hidden="true">{displayName}</span>
+                    <span class="visually-hidden">{fullName}</span>
+                  </>
+                </li>
+              ))
+            }
+          </ul><Button href="#analisi"
+            >Scegliamo da dove ripartire <IconArrowUpRight aria-hidden="true" /></Button
+          >
+        </div>
+        <dl class="method">
+          <dt><IconBubble name="search" size="sm" />Farti scoprire anche in organico</dt><dd>
+            Tu ci indichi prodotti, persone e priorità. Noi prepariamo il calendario, veniamo da te,
+            giriamo e pubblichiamo. Un contenuto utile può viaggiare anche senza budget
+            pubblicitario.
+          </dd>
+          <dt><IconBubble name="users" size="sm" />Raggiungere chi può sceglierti</dt><dd>
+            Quando serve, ampliamo la distribuzione con Meta, Google o TikTok. Per chi vende online,
+            colleghiamo i contenuti alle schede prodotto su Shopify, WooCommerce o sul negozio già
+            attivo.
+          </dd>
+          <dt><IconBubble name="chart" size="sm" />Capire su cosa investire</dt><dd>
+            Con un referente segui quali contenuti portano conversazioni, appuntamenti o vendite. Da
+            lì decidiamo il mese successivo. Il progetto è modulare e il preventivo distingue
+            gestione e budget media.
+          </dd>
+        </dl>
+      </section></Container
+    >
+    <section class="chapter faq-section" id="faq-social" aria-labelledby="faq-social-title">
+      <Container wide>
+        <FAQBlock
+          titleId="faq-social-title"
+          title="Prima di lavorare insieme"
+          text="Cosa serve da parte tua, come valutare l’investimento e cosa aspettarti dal primo confronto."
+          items={socialFaqs}
+        />
+      </Container>
+    </section>
+    <section id="analisi" class="chapter">
+      <Container wide
+        ><div class="split">
+          <div>
+            <SectionHeading
+              id="analisi-title"
+              reveal
+              eyebrow="Prima videochiamata gratuita"
+              title="Parliamo dei social della tua attività."
+              tone="inverse"
+            /><p class="bodycopy">
+              Come trovi clienti oggi? Raccontaci cosa vorresti cambiare. Ti scriveremo via email
+              per fissare una videochiamata gratuita e capire insieme da dove partire.
+            </p>
+            <ul class="roster roster-compact" aria-label="Il team Netmarket">
+              {
+                roster.map(({ fullName, displayName, image }) => (
+                  <li title={fullName}>
+                    {image ? (
+                      <img src={image} width="80" height="80" alt="" loading="lazy" />
+                    ) : (
+                      <b aria-hidden="true">ES</b>
+                    )}
+                    <>
+                      <span aria-hidden="true">{displayName}</span>
+                      <span class="visually-hidden">{fullName}</span>
+                    </>
+                  </li>
+                ))
+              }
+            </ul><p class="call-rating">
+              <b aria-hidden="true">★★★★★</b>
+              {Number(googleTrust.rating)}/5 su Google
+            </p>
+          </div><SocialAnalysisForm />
+        </div></Container
+      >
+    </section>
+  </div>
+  <dialog class="photo-view" aria-label="Post ingrandito">
+    <form method="dialog"><Button type="submit" autofocus>Chiudi</Button></form><img alt="" />
+  </dialog>
+  <footer slot="footer" class="landing-footer">
+    <Container wide
+      ><div>
+        <img src="/netmarket-logo.svg" width="120" height="34" alt="Netmarket" /><p>
+          Netmarket Srl · P.IVA e C.F. 03618730281<br />Viale della Navigazione Interna, 51/b ·
+          Padova
+        </p>
+      </div></Container
+    >
+  </footer>
+</BaseLayout>
+<script>
+  import { initInfiniteHorizontalRails } from '@/lib/ui/infinite-horizontal-rail';
+  initInfiniteHorizontalRails();
+  import { gsap } from 'gsap';
+  const stage = document.querySelector<HTMLElement>('.lead-stage');
+  const track = stage?.querySelector<HTMLElement>('.lead-track');
+  if (stage && track) {
+    const stops = Array.from(track.querySelectorAll<HTMLElement>('.lead-stop'));
+    const count = Number(track.dataset.stops);
+    const first = stops.findIndex((stop) => stop.dataset.current === 'true');
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const cycle = gsap.timeline({ repeat: -1, paused: true });
+      function activate(index: number) {
+        for (const [i, stop] of stops.entries())
+          stop.toggleAttribute('data-current', (i - index) % count === 0);
+      }
+      for (let step = 1; step <= count; step++) {
+        const start = (step - 1) * 3.1 + 2;
+        cycle
+          .to(track, { xPercent: -100 * step, duration: 1, ease: 'power2.inOut' }, start)
+          .call(() => activate(first + step), [], start + 0.85);
+      }
+      cycle.call(() => activate(first), [], count * 3.1);
+      const observer = new IntersectionObserver(([entry]) => cycle.paused(!entry?.isIntersecting));
+      observer.observe(stage);
+      return () => {
+        observer.disconnect();
+        activate(first);
+      };
+    });
+  }
+  const dialog = document.querySelector<HTMLDialogElement>('.photo-view');
+  const photo = dialog?.querySelector('img');
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!dialog || !photo || !button.dataset.zoom) return;
+      photo.src = button.dataset.zoom;
+      photo.alt = button.querySelector('img')?.alt ?? '';
+      dialog.setAttribute(
+        'aria-label',
+        button.getAttribute('aria-label')?.replace('Ingrandisci ', '') ?? 'Post ingrandito'
+      );
+      dialog.showModal();
+    });
+  });
+</script>
+<style>
+  .social-intro {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: clamp(2rem, 5vw, 5rem);
+    background: radial-gradient(ellipse 72% 54% at 50% 46%, #eaf1ff, white);
+  }
+  .post-strip {
+    color: white;
+    padding-block: clamp(1rem, 3vw, 3rem) 1rem;
+  }
+  .post-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  .post-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .post-viewport.is-dragging {
+    cursor: grabbing;
+  }
+  .post-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    padding: 1.15rem 0 1.25rem 2vw;
+    isolation: isolate;
+  }
+  .social .post-card {
+    position: relative;
+    flex: none;
+    width: max(15vw, clamp(13rem, 22vw, 21rem));
+    aspect-ratio: 4/5;
+    margin-right: clamp(-2.5rem, -3vw, -1rem);
+    border: clamp(5px, 0.5vw, 8px) solid var(--frame);
+    border-radius: clamp(1.5rem, 2.7vw, 2.7rem);
+    overflow: hidden;
+    transform: rotate(var(--tilt));
+    background: var(--frame);
+    user-select: none;
+  }
+  .post-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .post-card figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 3rem 0.85rem 0.7rem;
+    color: white;
+    font-size: clamp(1.45rem, 2vw, 2.4rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    background: linear-gradient(transparent, #090a10bf);
+  }
+  .social .post-invite {
+    background: linear-gradient(150deg, var(--nm-color-blue), var(--nm-color-blue-deep));
+    color: white;
+  }
+  .invite-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 100%;
+    gap: 1rem;
+    padding: clamp(0.85rem, 2vw, 2rem);
+  }
+  .invite-copy > span {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .invite-copy strong {
+    font-size: clamp(2rem, 3.5vw, 3.8rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .compare-zoom {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: zoom-in;
+    width: 100%;
+  }
+  .photo-view {
+    border: 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    max-height: 95vh;
+    max-width: 95vw;
+    margin: auto;
+  }
+  .photo-view::backdrop {
+    background: #080b16dd;
+  }
+  .photo-view form {
+    text-align: right;
+    margin-bottom: 0.5rem;
+  }
+  .photo-view img {
+    max-width: 100%;
+    max-height: 76vh;
+    display: block;
+    object-fit: contain;
+  }
+  .landing-footer {
+    border-top: 1px solid var(--nm-color-border);
+    padding: 2rem 0;
+  }
+  .landing-footer :global(.nm-container) > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .landing-footer p {
+    font-size: 0.85rem;
+    color: var(--nm-color-muted);
+  }
+  @media (max-width: 600px) {
+    .social .post-card {
+      width: 84vw;
+      margin-right: -20vw;
+      transform: scale(var(--deck-scale, 1));
+      z-index: var(--deck-layer, 1);
+      box-shadow: 0 8px 20px rgb(13 35 65 / 0.18);
+    }
+    .post-track {
+      padding: 1.5rem 8vw 2rem;
+    }
+    .post-card figcaption {
+      font-size: 2rem;
+    }
+  }
+  .mast {
+    border-bottom: 1px solid var(--nm-color-border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.75rem;
+  }
+  .nav img {
+    width: clamp(6rem, 10vw, 8rem);
+    height: auto;
+  }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    text-align: center;
+    padding: clamp(4.5rem, 8vw, 8rem) 1rem clamp(3rem, 6vw, 6rem);
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 60rem;
+    margin: auto;
+  }
+  .social-intro::before {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(#8ca6da 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.28;
+    mask-image:
+      linear-gradient(to right, #000, transparent 28%, transparent 72%, #000),
+      linear-gradient(to bottom, #000 64%, transparent);
+    mask-composite: intersect;
+  }
+  .brands {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .brands li {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .brands span {
+    display: grid;
+    place-items: center;
+    background: white;
+    border-radius: 26%;
+    width: clamp(4rem, 6.5vw, 6.5rem);
+    aspect-ratio: 1;
+    box-shadow:
+      0 14px 32px #15356918,
+      0 1px 4px #11295615;
+  }
+  .brands img {
+    width: 62%;
+    height: 62%;
+    object-fit: contain;
+  }
+  .instagram {
+    left: 12%;
+    top: 16%;
+    transform: rotate(-12deg);
+  }
+  .facebook {
+    left: 5%;
+    bottom: 20%;
+    transform: rotate(9deg);
+  }
+  .tiktok {
+    right: 12%;
+    top: 16%;
+    transform: rotate(12deg);
+  }
+  .linkedin {
+    right: 5%;
+    bottom: 20%;
+    transform: rotate(-8deg);
+  }
+  .kicker {
+    color: var(--nm-color-blue-deep);
+    font-weight: 650;
+    font-size: 0.85rem;
+    margin: 0 0 1.2rem;
+  }
+  .hero h1 {
+    font-size: clamp(3.3rem, 7vw, 7.5rem);
+    font-weight: 550;
+    letter-spacing: -0.047em;
+    line-height: 0.97;
+    margin: 0;
+  }
+  .hero h1 em {
+    color: var(--nm-color-blue);
+    font-style: normal;
+  }
+  .intro {
+    max-width: 46ch;
+    margin: 1.6rem auto;
+    font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+    line-height: 1.5;
+  }
+  .trust {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+    text-align: left;
+    font-size: 0.79rem;
+    line-height: 1.5;
+  }
+  .rating {
+    display: block;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .trust b {
+    color: #9b5900;
+    letter-spacing: 0.06em;
+  }
+  .faces {
+    display: flex;
+    padding-left: 8px;
+  }
+  .faces img {
+    margin-left: -8px;
+    border: 2px solid white;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 28%;
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+  .metric {
+    background: var(--nm-color-blue-deep);
+    color: white;
+    overflow: hidden;
+    border-radius: clamp(1.4rem, 2vw, 2.25rem);
+    padding: clamp(1.35rem, 4vw, 4.5rem);
+  }
+  .lead-stage {
+    --pitch: clamp(12rem, 25vw, 24rem);
+    position: relative;
+    height: clamp(15rem, 26vw, 26rem);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .lead-track {
+    position: absolute;
+    width: var(--pitch);
+    height: 100%;
+    left: calc(50% - 2.5 * var(--pitch));
+    display: flex;
+  }
+  .lead-stop {
+    position: relative;
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+  }
+  .lead-tile {
+    position: relative;
+    width: clamp(5.8rem, 10vw, 10rem);
+    aspect-ratio: 1;
+    transform: translateY(-13%) scale(0.58);
+    opacity: 0.24;
+    filter: blur(3px);
+    transition:
+      transform var(--nm-motion-duration-slow) var(--nm-motion-ease-emphasized),
+      filter var(--nm-motion-duration-base),
+      opacity var(--nm-motion-duration-base);
+    border-radius: 16%;
+    background: #182321;
+  }
+  .lead-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    border: 1px solid #ffffff35;
+  }
+  .lead-stop[data-current] .lead-tile {
+    transform: translateY(-13%) scale(1);
+    filter: none;
+    opacity: 1;
+    box-shadow: 0 0 55px #ffd58724;
+  }
+  .lead-bars {
+    position: absolute;
+    inset: auto 0 14%;
+    height: 35%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+  }
+  .lead-bars i {
+    display: block;
+    width: 2px;
+    background: var(--nm-color-border-strong);
+    border-radius: 2px;
+    transform-origin: bottom;
+    opacity: 0.55;
+    transform: scaleY(0.76);
+    transition:
+      transform var(--nm-motion-duration-slow) var(--nm-motion-ease-emphasized),
+      background var(--nm-motion-duration-base);
+  }
+  .lead-stop[data-current] .lead-bars i {
+    background: var(--nm-color-blue);
+    box-shadow: 0 0 3px #ffffff85;
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .lead-notice {
+    position: absolute;
+    top: 54%;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid #44665e;
+    border-radius: 0.85rem;
+    background: #102721;
+    box-shadow: 0 5px 20px #0004;
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+    transition:
+      opacity var(--nm-motion-duration-fast),
+      transform var(--nm-motion-duration-base) var(--nm-motion-ease-emphasized);
+  }
+  .lead-stop[data-current] .lead-notice {
+    opacity: 1;
+    transform: none;
+  }
+  .lead-notice > span:last-child {
+    display: grid;
+    line-height: 1.25;
+  }
+  .lead-notice small {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: #add5c5;
+  }
+  .lead-notice strong {
+    font-size: 0.98rem;
+  }
+  .lead-notice span span {
+    font-size: 0.72rem;
+    color: #e0ebe5;
+  }
+  .lead-check {
+    color: #79f2c1;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    width: 1.55rem;
+    height: 1.55rem;
+    display: grid;
+    place-items: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lead-stop[data-current] .lead-check {
+      animation: lead-confirm var(--nm-motion-duration-slow) var(--nm-motion-ease-enter) both;
+    }
+    @keyframes lead-confirm {
+      0% {
+        transform: scale(0.78);
+      }
+      65% {
+        transform: scale(1.09);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+  }
+  @media (max-width: 600px) {
+    .lead-stage {
+      --pitch: 10.5rem;
+    }
+    .lead-bars {
+      bottom: 5%;
+    }
+    .lead-notice {
+      top: 49%;
+      width: 10rem;
+    }
+  }
+  .metric-content {
+    margin-top: clamp(1rem, 2vw, 2rem);
+  }
+  .metric h2 {
+    font-size: clamp(1.65rem, 2.6vw, 3rem);
+    font-weight: 470;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: white;
+  }
+  .metric-content p {
+    margin-top: 0.7rem;
+    font-size: 0.83rem;
+    color: #b6c5c1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lead-stage * {
+      transition: none;
+    }
+  }
+  .chapter,
+  .proof {
+    padding-block: clamp(3.8rem, 7vw, 8rem);
+  }
+  .scenes {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(1.25rem, 3vw, 3rem);
+    margin: 2.2rem 0;
+  }
+  .social figure,
+  .social dl,
+  .social dd {
+    margin: 0;
+  }
+  .scenes figure {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+  .scenes img {
+    width: 100%;
+    height: clamp(15rem, 28vw, 27rem);
+    object-fit: cover;
+  }
+  .scenes figcaption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    border-radius: 2rem;
+    background: white;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .scenes h3 {
+    font-size: clamp(1.55rem, 2.5vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+    margin: 1.15rem 0 0.65rem;
+  }
+  .scenes p,
+  .bodycopy,
+  .method dd {
+    line-height: 1.6;
+    max-width: 60ch;
+    color: var(--nm-color-ink-2);
+  }
+  .bodycopy {
+    margin: 1.3rem 0 1.65rem;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2.4rem, 7vw, 8rem);
+  }
+  .proof {
+    background: linear-gradient(white, #f1f5ff 55%, white);
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 7rem);
+    margin: 2.5rem auto;
+    max-width: 74rem;
+  }
+  .compare-group h3 {
+    text-align: center;
+    font-size: clamp(1.7rem, 3vw, 3rem);
+    letter-spacing: -0.05em;
+    margin-bottom: 1rem;
+  }
+  .compare-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.55rem, 1vw, 1rem);
+    align-items: center;
+  }
+  .post-reveal {
+    grid-column: span 2;
+    min-width: 0;
+  }
+  .post-reveal:first-child {
+    grid-column: 2 / span 2;
+  }
+  .post-reveal:first-child button {
+    transform: rotate(-2deg);
+  }
+  .post-reveal:last-child button {
+    transform: rotate(2deg);
+  }
+  .compare-group:last-child .post-reveal:first-child button {
+    transform: rotate(2deg);
+  }
+  .compare-group:last-child .post-reveal:last-child button {
+    transform: rotate(-2deg);
+  }
+  @media (max-width: 740px) {
+    .compare {
+      grid-template-columns: 1fr;
+      max-width: 30rem;
+      gap: 3rem;
+    }
+  }
+  .compare-zoom {
+    display: block;
+    position: relative;
+    border-radius: 0.65rem;
+    background: var(--nm-color-surface);
+    box-shadow: 0 5px 18px #07193619;
+  }
+  .compare-zoom img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+  }
+  .compare-zoom:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  .zoom-symbol {
+    position: absolute;
+    bottom: 0.4rem;
+    right: 0.4rem;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: #101827db;
+    border-radius: 50%;
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .method dt {
+    border-top: 1px solid var(--nm-color-border);
+    padding-top: 1.2rem;
+    font-size: 1.3rem;
+    font-weight: 650;
+  }
+  .method dd {
+    padding: 0.5rem 0 1.5rem;
+  }
+  .roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 2rem;
+  }
+  .roster li {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+  .roster img,
+  .roster b {
+    width: clamp(2.6rem, 4.2vw, 4rem);
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .roster b {
+    display: grid;
+    place-items: center;
+    background: var(--nm-color-blue);
+    color: white;
+    font-size: 1rem;
+  }
+  .roster-compact {
+    gap: 0;
+    margin: 1.6rem 0 0.6rem;
+  }
+  .roster-compact li + li {
+    margin-left: -0.5rem;
+  }
+  .roster-compact img,
+  .roster-compact b {
+    border: 2px solid var(--nm-color-blue-deep);
+  }
+  .roster-compact span[aria-hidden] {
+    display: none;
+  }
+  .call-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: white;
+  }
+  .call-rating b {
+    letter-spacing: 0.08em;
+    color: #ffcc70;
+  }
+  .method dt {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  #analisi {
+    background:
+      radial-gradient(ellipse at top left, #234780, transparent 65%), var(--nm-color-blue-deep);
+  }
+  #analisi .bodycopy {
+    color: #e1eaff;
+  }
+  #analisi :global(.contact-form) {
+    border-radius: 1.5rem;
+    background: white;
+    padding: clamp(1.2rem, 3vw, 3rem);
+    margin: 0;
+    min-width: 0;
+  }
+  #analisi .split {
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .hero {
+      padding: 5.6rem 1rem 3.5rem;
+    }
+    .hero-copy {
+      max-width: 35rem;
+    }
+    .brands span {
+      width: 2.8rem;
+    }
+    .instagram {
+      left: 15%;
+      top: 1.3rem;
+    }
+    .tiktok {
+      right: 15%;
+      top: 1.4rem;
+    }
+    .facebook {
+      left: 3%;
+      bottom: 3.3rem;
+    }
+    .linkedin {
+      right: 3%;
+      bottom: 3.3rem;
+    }
+    .split,
+    .scenes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .scenes {
+      gap: 2rem;
+    }
+    .scenes img {
+      height: auto;
+      max-height: 24rem;
+      aspect-ratio: 1.35;
+      object-fit: cover;
+    }
+  }
+  @media (max-width: 420px) {
+    .facebook,
+    .linkedin {
+      bottom: auto;
+      top: 3.5rem;
+    }
+    .brands span {
+      width: 2.35rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.85rem, 12.6vw, 3.3rem);
+    }
+  }
+</style>

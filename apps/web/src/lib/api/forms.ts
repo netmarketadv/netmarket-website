@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { socialGoals } from '../social-analysis';
 
 export const contactFormSchema = z
   .object({
@@ -8,6 +9,11 @@ export const contactFormSchema = z
     phone: z.string().max(40).optional(),
     service: z.string().max(120).optional(),
     message: z.string().trim().max(3000),
+    social: z.object({
+      goal: z.enum(socialGoals),
+      sector: z.enum(['generale', 'fitness', 'showroom']),
+      profile: z.string().max(240)
+    }).optional(),
     channel: z.string().max(120).optional(),
     privacyConsent: z.literal(true),
     marketingConsent: z.boolean().optional(),

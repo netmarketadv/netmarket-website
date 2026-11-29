@@ -86,11 +86,11 @@ const buildEnvironment = import.meta.env.PUBLIC_DEPLOY_ENV ?? 'local';
   </head>
   <body>
     <SkipLink />
-    {landing ? <LandingHeader config={landing} /> : <SiteHeader />}
+    <slot name="header">{landing ? <LandingHeader config={landing} /> : <SiteHeader />}</slot>
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    {landing ? <LandingFooter config={landing} /> : <SiteFooter />}
+    <slot name="footer">{landing ? <LandingFooter config={landing} /> : <SiteFooter />}</slot>
     <MotionController />
   </body>
 </html>
