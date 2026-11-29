@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const landing = '/gestione-social/';
 const endpoint = '**/wp-json/netmarket/v1/forms/contact';
-const cta = 'Richiedi l’analisi gratuita';
+const cta = 'Parliamone';
 test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -10,21 +10,15 @@ test.use({
   contextOptions: { reducedMotion: 'reduce' }
 });
 
-for (const [query, opening, first] of [
-  ['', 'più contatti', 'brb'],
-  ['?settore=altro', 'più contatti', 'brb'],
-  ['?settore=fitness', 'nuovi iscritti', 'fitness'],
-  ['?settore=showroom', 'appuntamenti in showroom', 'brb']
-]) {
-  test(`mobile opening and cases ${query || 'default'}`, async ({ page }) => {
+for (const query of ['', '?settore=fitness', '?settore=showroom']) {
+  test('single campaign page ' + query, async ({ page }) => {
     await page.goto(landing + query);
-    await expect(page.locator('[data-sector-opening]')).toContainText(opening!);
-    await expect(page.locator('[data-project]').first()).toHaveAttribute('data-project', first!);
-    const link = page.getByRole('link', { name: cta, exact: true }).first();
-    await expect(link).toBeInViewport();
-    await link.click();
-    await expect(page).toHaveURL(/#analisi$/);
-    await expect(page.locator('input[name="name"]')).toBeInViewport();
+    await expect(page.locator('h1')).toContainText('Fatti scegliere.');
+    await expect(page.locator('.brands img')).toHaveCount(4);
+    await expect(page.locator('.scenes figcaption')).toHaveText(['Showroom', 'Fitness']);
+    await expect(page.locator('[data-review-card]')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Lavoriamo insieme' }).click();
+    await expect(page.locator('input[name=name]')).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );
@@ -104,22 +98,4 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
     expect(events).not.toContain(privateValue);
   await page.reload();
   expect(await conversions()).toBe(0);
-});
-
-test('shows the campaign work, named channels and attributed reviews on mobile', async ({
-  page
-}) => {
-  await page.goto(landing);
-  const hero = page.locator('.social-portrait img');
-  await expect(hero).toBeInViewport();
-  await expect
-    .poll(() => hero.evaluate((node) => (node as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0);
-  await expect(
-    page.getByRole('list', { name: 'Piattaforme per le campagne' }).getByRole('listitem')
-  ).toHaveCount(4);
-  const review = page.locator('[data-review-card]').first();
-  await expect(review.locator('img.review-card__avatar')).toHaveAttribute('src', /.+/);
-  await expect(review.getByRole('img', { name: /Valutazione:/ })).toBeVisible();
-  await expect(review.getByRole('link').first()).toHaveAttribute('href', /google/);
 });
