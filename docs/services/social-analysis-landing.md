@@ -12,9 +12,9 @@ Il carosello sotto la hero usa sette post del CMS, da MMM a SCC, in copie WebP l
 
 ## Acquisizione
 
-Il form usa `POST /wp-json/netmarket/v1/forms/contact`. Il commerciale riceve nome, azienda, email, obiettivo, settore ed eventuale profilo. La provenienza usa la pagina senza query, con i cinque parametri UTM separati. La copia leggibile nel campo messaggio permette al commerciale di prendere in carico le richieste anche via email. Il backend della landing include i dettagli strutturati nel webhook dedicato. L’environment staging del workflow CMS usa il secret `SOCIAL_ANALYSIS_WEBHOOK_URL`, da valorizzare con una fonte attiva NØD.
+Il form usa `POST /wp-json/netmarket/v1/forms/contact`. Il commerciale riceve nome, azienda, email, obiettivo, settore ed eventuali profilo e descrizione della situazione. La provenienza usa la pagina senza query, con i cinque parametri UTM separati. La copia leggibile nel campo messaggio permette al commerciale di prendere in carico le richieste anche via email. Il backend della landing include i dettagli strutturati nel webhook dedicato. L’environment staging del workflow CMS usa il secret `SOCIAL_ANALYSIS_WEBHOOK_URL`, da valorizzare con una fonte attiva NØD.
 
-Il CMS conferma l’acquisizione commerciale con JSON `{"success":true}` dopo l’accettazione della mail. Il form blocca invii concorrenti e registra una sola conversione `generate_lead` sul posto con `form_id=gestione-social`. Gli errori recuperabili lasciano i valori compilati. GTM e consenso seguono il layout del sito. Staging permette di ispezionare il dataLayer senza inviare eventi alle piattaforme marketing.
+Il CMS conferma l’acquisizione commerciale con JSON `{"success":true}` dopo l’accettazione della mail. Il form invita a una videochiamata gratuita da concordare successivamente via email. Blocca invii concorrenti e dopo la conferma reindirizza a `/grazie/` senza parametri personali. La pagina di ringraziamento registra una sola conversione `generate_lead` con `form_id=gestione-social`. Gli errori recuperabili lasciano i valori compilati. GTM e consenso seguono il layout del sito. Staging permette di ispezionare il dataLayer senza inviare eventi alle piattaforme marketing.
 
 ## Verifica
 

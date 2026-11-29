@@ -51,6 +51,15 @@ import '@/styles/forms.css';
       spellcheck="false"
     />
   </label>
+  <label class="contact-form__field">
+    <span>Da dove partiamo? <em>Facoltativo</em></span>
+    <textarea
+      name="situation"
+      rows="3"
+      maxlength="2000"
+      placeholder="Per esempio: pubblichiamo già, ma poche persone ci scrivono per un appuntamento."
+    ></textarea>
+  </label>
   <details class="form-privacy">
     <summary>Leggi l’informativa privacy</summary>
     <iframe
@@ -68,7 +77,9 @@ import '@/styles/forms.css';
   </label>
   <div class="contact-form__footer">
     <Button type="submit" class="contact-form__submit" size="large" disabled>
-      <span data-submit-label>Parliamone</span><IconArrowRight aria-hidden="true" />
+      <span data-submit-label>Sentiamoci in videochiamata</span><IconArrowRight
+        aria-hidden="true"
+      />
     </Button>
   </div>
   <noscript
@@ -129,9 +140,10 @@ import '@/styles/forms.css';
           company: field('company'),
           email: field('email'),
           message: [
-            `Analisi social gratuita — ${goal}`,
+            `Videochiamata conoscitiva social — ${goal}`,
             `Settore: ${sector}`,
-            profile && `Sito o profilo: ${profile}`
+            profile && `Sito o profilo: ${profile}`,
+            field('situation')
           ]
             .filter(Boolean)
             .join('\n'),
@@ -160,10 +172,15 @@ import '@/styles/forms.css';
       label.textContent = 'Richiesta inviata';
       status.dataset.state = 'success';
       status.textContent =
-        'Abbiamo ricevuto la tua richiesta. Ti scriveremo per guardare insieme i tuoi social e capire da dove partire.';
+        'Messaggio ricevuto. Ti scriveremo via email per concordare la videochiamata.';
       status.focus();
       pushEvent({ event: 'contact_form_success', form_id: formId });
-      pushEvent({ event: 'generate_lead', form_id: formId, lead_type: 'contact' });
+      try {
+        sessionStorage.setItem('nm_generate_lead_pending', formId);
+      } catch {
+        pushEvent({ event: 'generate_lead', form_id: formId, lead_type: 'contact' });
+      }
+      window.location.assign('/grazie/');
     });
   }
 </script>

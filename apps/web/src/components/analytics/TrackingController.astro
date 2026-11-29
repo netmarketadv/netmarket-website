@@ -172,7 +172,7 @@ const gtmId = env.PUBLIC_GTM_ID;
   }
 
   const pendingLeadForm = sessionStorage.getItem('nm_generate_lead_pending');
-  if (path === '/grazie/' && pendingLeadForm === 'contact-page') {
+  if (path === '/grazie/' && (pendingLeadForm === 'contact-page' || pendingLeadForm === 'gestione-social')) {
     sessionStorage.removeItem('nm_generate_lead_pending');
     pushEvent({ event: 'generate_lead', form_id: pendingLeadForm, lead_type: 'contact' });
   }

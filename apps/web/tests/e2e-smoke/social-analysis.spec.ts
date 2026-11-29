@@ -49,7 +49,7 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   );
   await page.getByRole('link', { name: cta }).first().click();
   const form = page.locator('[data-social-analysis]');
-  const send = form.getByRole('button', { name: cta });
+  const send = form.getByRole('button', { name: 'Sentiamoci in videochiamata' });
   await send.click();
   await expect(form.locator('input[name=name]')).toBeFocused();
   await form.getByLabel('Nome', { exact: true }).fill('Persona Tecnica');
@@ -57,6 +57,7 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   await form.getByLabel('La tua email').fill('incompleta');
   await form.getByLabel('Cosa vorresti ottenere?').selectOption({ label: 'Più richieste' });
   await form.getByLabel('Sito o profilo social').fill('@profilo_qa');
+  await form.getByLabel('Da dove partiamo?').fill('Vorremmo più appuntamenti in studio.');
   await form.getByRole('checkbox').check();
   await send.click();
   await expect(form.locator('[name=email]')).toBeFocused();
@@ -78,11 +79,13 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
     formElement.requestSubmit();
     formElement.requestSubmit();
   });
-  await expect(form.getByRole('status')).toContainText('Ti scriveremo');
+  await expect(page).toHaveURL(/\/grazie\/$/);
+  await expect(page.getByRole('heading', { name: 'Grazie.' })).toBeVisible();
   expect(attempts).toBe(4);
   expect(payloads[3]).toMatchObject({
     email: 'social-qa@example.invalid',
     company: 'Impresa QA',
+    message: expect.stringContaining('Vorremmo più appuntamenti in studio.'),
     social: { sector: 'fitness', goal: 'Più richieste', profile: '@profilo_qa' },
     utm: { utm_campaign: 'gestione_social', utm_content: 'reel_fitness' },
     sourceUrl: expect.stringMatching(/\/gestione-social\/$/)
@@ -93,7 +96,8 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
     'Persona Tecnica',
     'Impresa QA',
     'social-qa@example.invalid',
-    '@profilo_qa'
+    '@profilo_qa',
+    'Vorremmo più appuntamenti in studio.'
   ])
     expect(events).not.toContain(privateValue);
   await page.reload();
