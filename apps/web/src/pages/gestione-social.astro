@@ -726,7 +726,7 @@ const cases = [
     height: 2.35rem;
   }
   .metric {
-    background: #050c0d;
+    background: var(--nm-color-blue-deep);
     color: white;
     overflow: hidden;
     border-radius: clamp(1.4rem, 2vw, 2.25rem);
@@ -790,7 +790,7 @@ const cases = [
   .lead-bars i {
     display: block;
     width: 2px;
-    background: #a6bcb6;
+    background: var(--nm-color-border-strong);
     border-radius: 2px;
     transform-origin: bottom;
     opacity: 0.55;
@@ -800,7 +800,8 @@ const cases = [
       background var(--nm-motion-duration-base);
   }
   .lead-stop[data-current] .lead-bars i {
-    background: #eeb262;
+    background: var(--nm-color-blue);
+    box-shadow: 0 0 3px #ffffff85;
     opacity: 1;
     transform: scaleY(1);
   }
