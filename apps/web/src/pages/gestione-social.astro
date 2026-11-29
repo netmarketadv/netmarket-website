@@ -404,35 +404,6 @@ const comparison = [
         </dl>
       </section></Container
     >
-    <section class="nod" id="contatti-social">
-      <Container wide
-        ><div class="split">
-          <div>
-            <SectionHeading
-              id="nod-title"
-              reveal
-              eyebrow="NØD · Il CRM di Netmarket"
-              title="Quando qualcuno ti scrive, sai già da dove ripartire."
-            /><p class="bodycopy">
-              In NØD il tuo team vede da quale contenuto arriva il contatto, chi deve richiamarlo e
-              se il confronto è diventato un appuntamento. L’integrazione con NØD è attualmente
-              inclusa nel progetto senza costi aggiuntivi.
-            </p><Button href="#analisi"
-              >Seguiamo insieme i tuoi contatti <IconArrowUpRight aria-hidden="true" /></Button
-            >
-          </div>
-          <figure class="record" data-reveal="up">
-            <figcaption><strong>NØD</strong> Percorso di un contatto</figcaption><h3>
-              Visita in showroom
-            </h3><dl>
-              <dt>Provenienza</dt><dd>Instagram · Reel sul rovere</dd><dt>Presa in carico</dt><dd>
-                Referente showroom
-              </dd><dt>Prossimo passo</dt><dd><i></i> Appuntamento in negozio</dd>
-            </dl>
-          </figure>
-        </div></Container
-      >
-    </section>
     <section id="analisi" class="chapter">
       <Container wide
         ><div class="split">
@@ -1001,8 +972,7 @@ const comparison = [
     }
   }
   .chapter,
-  .proof,
-  .nod {
+  .proof {
     padding-block: clamp(3.8rem, 7vw, 8rem);
   }
   .scenes {
@@ -1036,8 +1006,7 @@ const comparison = [
     font-size: 0.8rem;
     font-weight: 600;
   }
-  .scenes h3,
-  .record h3 {
+  .scenes h3 {
     font-size: clamp(1.55rem, 2.5vw, 2.8rem);
     line-height: 1.1;
     letter-spacing: -0.05em;
@@ -1234,47 +1203,6 @@ const comparison = [
   }
   .method dd {
     padding: 0.5rem 0 1.5rem;
-  }
-  .nod {
-    background: var(--nm-color-canvas);
-  }
-  .record {
-    background: white;
-    border-radius: 1.4rem;
-    padding: clamp(1.5rem, 3.5vw, 3.5rem);
-    box-shadow: 0 14px 45px #10285510;
-    border: 1px solid var(--nm-color-border);
-  }
-  .record figcaption,
-  .record dl {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  .record figcaption {
-    font-size: 0.85rem;
-    color: var(--nm-color-muted);
-  }
-  .record figcaption strong {
-    color: var(--nm-color-blue-deep);
-    font-size: 1.35rem;
-  }
-  .record dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    border-top: 1px solid var(--nm-color-border);
-    padding-top: 1.25rem;
-    font-size: 0.9rem;
-  }
-  .record dt {
-    color: var(--nm-color-muted);
-  }
-  .record i {
-    display: inline-block;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--nm-color-success);
   }
   #analisi .split {
     align-items: start;
