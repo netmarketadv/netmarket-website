@@ -90,7 +90,7 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
     utm: { utm_campaign: 'gestione_social', utm_content: 'reel_fitness' },
     sourceUrl: expect.stringMatching(/\/gestione-social\/$/)
   });
-  expect(await conversions()).toBe(1);
+  await expect.poll(conversions).toBe(1);
   const events = await page.evaluate(() => JSON.stringify(window.dataLayer));
   for (const privateValue of [
     'Persona Tecnica',
