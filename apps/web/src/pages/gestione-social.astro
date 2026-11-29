@@ -149,113 +149,114 @@ const comparison = [
     >
   </header>
   <div class="social">
-    <section id="apertura-social" class="hero" aria-labelledby="social-title">
-      <div class="orbit" aria-hidden="true"></div>
-      <ul class="brands" aria-label="Canali social">
-        {
-          channels.map((name) => (
-            <li class={name.toLowerCase()}>
-              <span data-reveal="scale">
-                <img
-                  src={media + '/brand/' + name.toLowerCase() + '.svg'}
-                  width="64"
-                  height="64"
-                  alt={name}
-                />
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="hero-copy">
-        <p class="kicker">Gestione social per aziende</p>
-        <h1 id="social-title" data-reveal="up">
-          Fatti conoscere.<br /><em>Fatti scegliere.</em>
-        </h1>
-        <p class="intro">
-          Il tuo prossimo cliente vuole vedere come lavori. Facciamoglielo scoprire sui social, dal
-          primo reel al primo appuntamento.
-        </p>
-        <Button href="#analisi" size="large" magnetic
-          >Lavoriamo insieme <IconArrowUpRight aria-hidden="true" /></Button
-        >
-        <div class="trust">
-          <span class="faces" aria-label="Il team Netmarket"
-            >{
-              team.map((name) => (
-                <img
-                  src={media + '/team-' + name.toLowerCase() + '.webp'}
-                  width="40"
-                  height="40"
-                  alt={name}
-                />
-              ))
-            }</span
-          ><div>
-            <span>Al tuo fianco, il team Netmarket</span><span class="rating"
-              ><b aria-hidden="true">★★★★★</b> {Number(googleTrust.rating)}/5 su Google</span
-            >
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="post-strip" aria-label="Post realizzati per i nostri clienti">
-      <div
-        id="post-clienti"
-        class="post-viewport"
-        role="region"
-        aria-label="Carosello dei post"
-        tabindex="0"
-        data-infinite-rail
-        data-rail-desktop-speed="24"
-        data-rail-centered
-        data-rail-touch-autoplay
-      >
-        <div class="post-track" data-infinite-rail-track>
+    <div class="social-intro">
+      <section id="apertura-social" class="hero" aria-labelledby="social-title">
+        <ul class="brands" aria-label="Canali social">
           {
-            [...posts, ...posts].map((post, index) => (
-              <figure
-                class:list={['post-card', !post.file && 'post-invite']}
-                style={{ '--frame': post.color, '--tilt': post.tilt }}
-                aria-hidden={index >= posts.length ? 'true' : undefined}
-                data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
-              >
-                {post.file ? (
-                  <>
-                    <img
-                      src={media + '/post/' + post.file + '.webp'}
-                      width="600"
-                      height="780"
-                      alt=""
-                      loading={index < 3 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      draggable="false"
-                    />
-                    <figcaption>{post.client}</figcaption>
-                  </>
-                ) : (
-                  <div class="invite-copy">
-                    <span>Netmarket</span>
-                    <strong>
-                      La tua attività,
-                      <br />
-                      qui.
-                    </strong>
-                    <Button
-                      href="#analisi"
-                      variant="inverse"
-                      tabindex={index >= posts.length ? -1 : undefined}
-                    >
-                      Lavoriamo insieme <IconArrowUpRight aria-hidden="true" />
-                    </Button>
-                  </div>
-                )}
-              </figure>
+            channels.map((name) => (
+              <li class={name.toLowerCase()}>
+                <span data-reveal="scale">
+                  <img
+                    src={media + '/brand/' + name.toLowerCase() + '.svg'}
+                    width="64"
+                    height="64"
+                    alt={name}
+                  />
+                </span>
+              </li>
             ))
           }
+        </ul>
+        <div class="hero-copy">
+          <p class="kicker">Gestione social per aziende</p>
+          <h1 id="social-title" data-reveal="up">
+            Fatti conoscere.<br /><em>Fatti scegliere.</em>
+          </h1>
+          <p class="intro">
+            Il tuo prossimo cliente vuole vedere come lavori. Facciamoglielo scoprire sui social,
+            dal primo reel al primo appuntamento.
+          </p>
+          <Button href="#analisi" size="large" magnetic
+            >Lavoriamo insieme <IconArrowUpRight aria-hidden="true" /></Button
+          >
+          <div class="trust">
+            <span class="faces" aria-label="Il team Netmarket"
+              >{
+                team.map((name) => (
+                  <img
+                    src={media + '/team-' + name.toLowerCase() + '.webp'}
+                    width="40"
+                    height="40"
+                    alt={name}
+                  />
+                ))
+              }</span
+            ><div>
+              <span>Al tuo fianco, il team Netmarket</span><span class="rating"
+                ><b aria-hidden="true">★★★★★</b> {Number(googleTrust.rating)}/5 su Google</span
+              >
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <section class="post-strip" aria-label="Post realizzati per i nostri clienti">
+        <div
+          id="post-clienti"
+          class="post-viewport"
+          role="region"
+          aria-label="Carosello dei post"
+          tabindex="0"
+          data-infinite-rail
+          data-rail-desktop-speed="24"
+          data-rail-centered
+          data-rail-touch-autoplay
+        >
+          <div class="post-track" data-infinite-rail-track>
+            {
+              [...posts, ...posts].map((post, index) => (
+                <figure
+                  class:list={['post-card', !post.file && 'post-invite']}
+                  style={{ '--frame': post.color, '--tilt': post.tilt }}
+                  aria-hidden={index >= posts.length ? 'true' : undefined}
+                  data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
+                >
+                  {post.file ? (
+                    <>
+                      <img
+                        src={media + '/post/' + post.file + '.webp'}
+                        width="600"
+                        height="780"
+                        alt=""
+                        loading={index < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable="false"
+                      />
+                      <figcaption>{post.client}</figcaption>
+                    </>
+                  ) : (
+                    <div class="invite-copy">
+                      <span>Netmarket</span>
+                      <strong>
+                        La tua attività,
+                        <br />
+                        qui.
+                      </strong>
+                      <Button
+                        href="#analisi"
+                        variant="inverse"
+                        tabindex={index >= posts.length ? -1 : undefined}
+                      >
+                        Lavoriamo insieme <IconArrowUpRight aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )}
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </div>
     <Container wide>
       <section class="metric" aria-labelledby="metric-title">
         <div class="lead-stage" aria-hidden="true">
@@ -643,9 +644,13 @@ const comparison = [
   });
 </script>
 <style>
+  .social-intro {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: clamp(2rem, 5vw, 5rem);
+    background: radial-gradient(ellipse 72% 54% at 50% 46%, #eaf1ff, white);
+  }
   .post-strip {
-    margin: 0 0 clamp(2rem, 5vw, 5rem);
-    background: white;
     color: white;
     padding-block: clamp(1rem, 3vw, 3rem) 1rem;
   }
@@ -798,7 +803,6 @@ const comparison = [
     overflow: hidden;
     text-align: center;
     padding: clamp(4.5rem, 8vw, 8rem) 1rem clamp(3rem, 6vw, 6rem);
-    background: radial-gradient(ellipse at 50% 68%, #eaf1ff 0, white 67%);
   }
   .hero-copy {
     position: relative;
@@ -806,14 +810,19 @@ const comparison = [
     max-width: 60rem;
     margin: auto;
   }
-  .orbit {
+  .social-intro::before {
+    content: '';
+    z-index: -1;
     position: absolute;
     inset: 0;
     pointer-events: none;
     background-image: radial-gradient(#8ca6da 1px, transparent 1px);
     background-size: 20px 20px;
     opacity: 0.28;
-    mask-image: linear-gradient(to right, #000, transparent 28%, transparent 72%, #000);
+    mask-image:
+      linear-gradient(to right, #000, transparent 28%, transparent 72%, #000),
+      linear-gradient(to bottom, #000 64%, transparent);
+    mask-composite: intersect;
   }
   .brands {
     list-style: none;
