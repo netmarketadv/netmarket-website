@@ -264,6 +264,14 @@ const comparison = [
           <Button href="#analisi" size="large" magnetic
             >Lavoriamo insieme <IconArrowUpRight aria-hidden="true" /></Button
           >
+          <p class="social-offer" data-social-offer hidden>
+            <strong>−20%</strong>
+            <span
+              >Sulla gestione social e su tutti i servizi collegati, fino al <time
+                datetime="2026-12-31">31 dicembre 2026</time
+              >.</span
+            >
+          </p>
           <div class="trust">
             <span class="faces" aria-label="Il team Netmarket"
               >{
@@ -573,6 +581,13 @@ const comparison = [
               Come trovi clienti oggi? Raccontaci cosa vorresti cambiare. Ti scriveremo via email
               per fissare una videochiamata gratuita e capire insieme da dove partire.
             </p>
+            <p class="social-offer social-offer--inverse" data-social-offer hidden>
+              <strong>−20%</strong>
+              <span
+                >Fino al <time datetime="2026-12-31">31 dicembre 2026</time> sulla gestione social e su
+                tutti i servizi collegati.</span
+              >
+            </p>
             <ul class="roster roster-compact" aria-label="Il team Netmarket">
               {
                 roster.map(({ fullName, displayName, image }) => (
@@ -612,6 +627,18 @@ const comparison = [
     >
   </footer>
 </BaseLayout>
+<script is:inline>
+  const offerEnds = Date.parse('2027-01-01T00:00:00+01:00');
+  const socialOffers = document.querySelectorAll('[data-social-offer]');
+  function updateSocialOffer() {
+    const expired = Date.now() >= offerEnds;
+    socialOffers.forEach((offer) => (offer.hidden = expired));
+  }
+  updateSocialOffer();
+  window.addEventListener('pageshow', updateSocialOffer);
+  document.addEventListener('visibilitychange', updateSocialOffer);
+</script>
+
 <script>
   import { initInfiniteHorizontalRails } from '@/lib/ui/infinite-horizontal-rail';
   initInfiniteHorizontalRails();
@@ -907,6 +934,36 @@ const comparison = [
     margin: 1.6rem auto;
     font-size: clamp(1.05rem, 1.5vw, 1.35rem);
     line-height: 1.5;
+  }
+  .social-offer {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: fit-content;
+    max-width: min(100%, 34rem);
+    margin: 1rem auto 0;
+    padding: 0.55rem 0.85rem 0.55rem 0.55rem;
+    border-radius: 0.9rem;
+    background: var(--nm-color-blue-soft);
+    color: var(--nm-color-ink);
+    font-size: 0.88rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .social-offer[hidden] {
+    display: none;
+  }
+  .social-offer strong {
+    flex-shrink: 0;
+    padding: 0.25rem 0.55rem;
+    border-radius: 0.5rem;
+    color: white;
+    background: var(--nm-color-blue-deep);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .social-offer--inverse {
+    margin-inline: 0;
   }
   .trust {
     display: flex;
