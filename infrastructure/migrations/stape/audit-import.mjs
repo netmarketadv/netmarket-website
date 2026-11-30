@@ -198,7 +198,7 @@ export async function verifyPublicMedia(collections, fetchImpl = fetch) {
     });
     if (response.status !== 200 || response.headers.get('content-type')?.split(';')[0] !== mimeType)
       throw new Error(
-        'Imported media unavailable or has unexpected MIME (HTTP ' + response.status + ').'
+        'Imported media unavailable publicly or has unexpected MIME (HTTP ' + response.status + ').'
       );
   }
   return media.size;
