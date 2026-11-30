@@ -171,4 +171,4 @@ procedure protette storiche di rollback manuale o import CMS occorre ripristinar
 i reviewer dell’environment. La procedura di rollback del deploy automatico
 continua a usare lo snapshot del commit immediatamente precedente.
 
-Il job motion usa i tre browser e le librerie di sistema inclusi nell’immagine ufficiale Playwright. Quando cambia la versione nel lockfile, aggiornare versione, digest e controllo nel job.
+I job browser di Quality Full e lo smoke del rilascio usano i browser e le librerie di sistema inclusi nell’immagine ufficiale Playwright. Quando cambia la versione nel lockfile, aggiornare versione, digest e controllo nei due workflow.
