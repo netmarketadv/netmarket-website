@@ -197,7 +197,9 @@ export async function verifyPublicMedia(collections, fetchImpl = fetch) {
       signal: AbortSignal.timeout(30000)
     });
     if (response.status !== 200 || response.headers.get('content-type')?.split(';')[0] !== mimeType)
-      throw new Error('Imported media unavailable publicly or has unexpected MIME.');
+      throw new Error(
+        'Imported media unavailable or has unexpected MIME (HTTP ' + response.status + ').'
+      );
   }
   return media.size;
 }
@@ -238,7 +240,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const result = {
     ...auditImportedContent(plan, collections),
-    publicMediaVerified: await verifyPublicMedia(collections)
+    publicMediaVerified: await verifyPublicMedia(collections, cmsBuildFetch)
   };
   if (process.env.CMS_BUILD_PROVENANCE_PATH) {
     const entries = readFileSync(process.env.CMS_BUILD_PROVENANCE_PATH, 'utf8')

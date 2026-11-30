@@ -149,7 +149,7 @@ e rollback dei contenuti sono descritti nel [rapporto unico Stape](stape-release
 ### Trasporto CMS via SSH
 
 Il bridge di build legge la REST API interna di WordPress tramite WP-CLI e una
-connessione SSH con verifica dell’host. Espone solo GET su loopback con un token
+connessione SSH con verifica dell’host. Accetta GET sugli endpoint REST di lettura e HEAD sui media pubblici del CMS. Ascolta su loopback con un token
 valido per la durata della build. Gli audit registrano il trasporto, gli hash delle
 risposte, la paginazione e la provenienza. La verifica dei contenuti editoriali
 rilegge gli archivi e confronta i digest prima di accettare il pacchetto.

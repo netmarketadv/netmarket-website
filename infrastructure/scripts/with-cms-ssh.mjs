@@ -55,12 +55,35 @@ try {
     /^\/(health|settings|services|case-studies|clients|people|insights|resources|testimonials)(\/[a-z0-9][a-z0-9-]*)?$/;
   server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
-    if (
-      request.method !== 'GET' ||
-      request.headers.authorization !== 'Bearer ' + token ||
-      !routePattern.test(url.pathname)
-    ) {
+    const media = request.method === 'HEAD' && url.pathname.startsWith('/wp-content/uploads/');
+    const rest = request.method === 'GET' && routePattern.test(url.pathname);
+    if (request.headers.authorization !== 'Bearer ' + token || (!media && !rest)) {
       response.writeHead(404).end();
+      return;
+    }
+    if (media) {
+      try {
+        const target = 'https://cms.netmarket.it' + url.pathname;
+        const { stdout } = await exec(
+          'ssh',
+          [
+            ...boot,
+            '-S',
+            socket,
+            host,
+            'curl --head --silent --show-error --max-time 15 --output /dev/null --write-out ' +
+              quote('%{http_code} %{content_type}') +
+              ' -- ' +
+              quote(target)
+          ],
+          { timeout: 20_000 }
+        );
+        const result = /^(\d{3}) ([^\r\n]*)$/.exec(stdout);
+        if (!result || Number(result[1]) < 200) throw new Error('Invalid HTTP status.');
+        response.writeHead(Number(result[1]), { 'Content-Type': result[2] }).end();
+      } catch {
+        response.writeHead(502).end();
+      }
       return;
     }
     const input = Buffer.from(
