@@ -170,3 +170,5 @@ La variabile permette di sospendere i nuovi avvii automatici. Per riattivare le
 procedure protette storiche di rollback manuale o import CMS occorre ripristinare
 i reviewer dell’environment. La procedura di rollback del deploy automatico
 continua a usare lo snapshot del commit immediatamente precedente.
+
+Il job motion usa i tre browser e le librerie di sistema inclusi nell’immagine ufficiale Playwright. Quando cambia la versione nel lockfile, aggiornare versione, digest e controllo nel job.
