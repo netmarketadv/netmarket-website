@@ -76,6 +76,12 @@ describe('production approval and CMS provenance', () => {
   it('accepts only actual authenticated, nonempty and complete archives', () => {
     expect(auditCmsProvenance(entries()).requests).toBe(3);
   });
+  it('records SSH provenance and rejects mixing CMS transports', () => {
+    const data = entries().map((entry) => ({ ...entry, transport: 'ssh' }));
+    expect(auditCmsProvenance(data).source).toBe('authenticated-ssh-cms');
+    data[0].transport = 'https';
+    expect(() => auditCmsProvenance(data)).toThrow('autenticato');
+  });
   it('rejects swallowed CMS errors and unauthenticated data', () => {
     expect(() =>
       auditCmsProvenance([...entries(), { path: '/services/missing', status: 'error' }])

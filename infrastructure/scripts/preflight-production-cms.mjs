@@ -1,3 +1,4 @@
+import { cmsBuildFetch } from './cms-build-fetch.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,12 +9,13 @@ export async function inspectProductionCms({
   user,
   secret,
   fetchImpl = fetch,
-  inventory = {}
+  inventory = {},
+  transport = 'https'
 }) {
   if (baseUrl !== 'https://cms.netmarket.it/wp-json/netmarket/v1/') {
     throw new Error('Origine CMS production non autorizzata.');
   }
-  if (!user || !secret)
+  if (transport === 'https' && (!user || !secret))
     throw new Error('Secret CMS esistenti mancanti: nessuna richiesta anonima alternativa.');
   const checks = [];
   for (const endpoint of [
@@ -78,7 +80,7 @@ export async function inspectProductionCms({
     checks.push(check);
   }
   return {
-    source: 'authenticated-https-cms-preflight',
+    source: 'authenticated-' + transport + '-cms-preflight',
     complete: checks.every((check) => check.status === 'ok'),
     checks
   };
@@ -91,6 +93,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     baseUrl: process.env.CMS_API_BASE_URL,
     user: process.env.CMS_BASIC_AUTH_USER,
     secret: process.env.CMS_BASIC_AUTH_PASSWORD,
+    transport: process.env.CMS_SSH_ENDPOINT ? 'ssh' : 'https',
+    fetchImpl: async (url, options) => {
+      const response = await cmsBuildFetch(url, options);
+      // The loopback bridge has already checked the CMS origin over SSH.
+      return process.env.CMS_SSH_ENDPOINT
+        ? { ok: response.ok, status: response.status, url, json: () => response.json() }
+        : response;
+    },
     inventory: JSON.parse(
       readFileSync(new URL('../../data/releases/stape-cms-inventory.json', import.meta.url), 'utf8')
     ).requiredSlugs

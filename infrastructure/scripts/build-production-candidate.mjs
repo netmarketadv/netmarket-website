@@ -23,7 +23,10 @@ if (
 if (execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) {
   throw new Error('Candidate non riproducibile: working tree modificato.');
 }
-if (!process.env.CMS_BASIC_AUTH_USER || !process.env.CMS_BASIC_AUTH_PASSWORD) {
+if (
+  !process.env.CMS_SSH_TOKEN &&
+  (!process.env.CMS_BASIC_AUTH_USER || !process.env.CMS_BASIC_AUTH_PASSWORD)
+) {
   throw new Error('Credenziali CMS esistenti obbligatorie; nessun fallback consentito.');
 }
 const output = resolve('artifacts/production-candidate-' + sha);
@@ -39,6 +42,7 @@ const log = (build.stdout ?? '') + (build.stderr ?? '');
 const secrets = [
   process.env.CMS_BASIC_AUTH_PASSWORD,
   process.env.CMS_BUILD_TOKEN,
+  process.env.CMS_SSH_TOKEN,
   Buffer.from(process.env.CMS_BASIC_AUTH_USER + ':' + process.env.CMS_BASIC_AUTH_PASSWORD).toString(
     'base64'
   )

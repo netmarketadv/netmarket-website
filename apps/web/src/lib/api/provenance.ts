@@ -4,7 +4,14 @@ import { createHash } from 'node:crypto';
 export function recordCmsAccess(
   path: string,
   result: (
-    { status: 'ok'; authenticated: boolean; payload: unknown; origin: string } | { status: 'error' }
+    | {
+        status: 'ok';
+        authenticated: boolean;
+        payload: unknown;
+        origin: string;
+        transport: 'ssh' | 'https';
+      }
+    | { status: 'error' }
   ) & { attempts?: number; retries?: Array<'transport' | number> }
 ): void {
   const output = process.env.CMS_AUDIT_PATH;
@@ -25,6 +32,7 @@ export function recordCmsAccess(
       retries: result.retries ?? [],
       ...(result.status === 'ok'
         ? {
+            transport: result.status === 'ok' ? result.transport : undefined,
             sha256: createHash('sha256').update(JSON.stringify(payload)).digest('hex'),
             count: collection ? collection.length : null,
             slugs:

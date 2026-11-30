@@ -1,9 +1,12 @@
 export function auditCmsProvenance(entries, requiredSlugs = {}) {
   if (!entries.length) throw new Error('Nessuna provenienza CMS registrata.');
+  const transport = entries[0].transport ?? 'https';
+  if (!['https', 'ssh'].includes(transport)) throw new Error('Trasporto CMS inatteso.');
   for (const entry of entries) {
     if (
       entry.status !== 'ok' ||
       !entry.authenticated ||
+      (entry.transport ?? 'https') !== transport ||
       entry.origin !== 'https://cms.netmarket.it' ||
       !/^[0-9a-f]{64}$/.test(entry.sha256 ?? '')
     ) {
@@ -40,5 +43,5 @@ export function auditCmsProvenance(entries, requiredSlugs = {}) {
       throw new Error('Paginazione CMS incompleta: ' + archive);
     }
   }
-  return { source: 'authenticated-https-cms', requests: entries.length, entries };
+  return { source: 'authenticated-' + transport + '-cms', requests: entries.length, entries };
 }

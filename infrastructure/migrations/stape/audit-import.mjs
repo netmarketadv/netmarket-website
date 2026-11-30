@@ -1,3 +1,4 @@
+import { cmsBuildFetch } from '../../scripts/cms-build-fetch.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -211,14 +212,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const plan = editorial ? addEditorialProjects(baseline, JSON.parse(editorial)) : baseline;
   const user = process.env.CMS_BASIC_AUTH_USER;
   const secret = process.env.CMS_BASIC_AUTH_PASSWORD;
-  if (!user || !secret) throw new Error('Existing CMS secrets required; no anonymous fallback.');
+  if (!process.env.CMS_SSH_TOKEN && (!user || !secret))
+    throw new Error('Existing CMS secrets required; no anonymous fallback.');
   const collections = {};
   const digests = {};
   for (const [archive, key] of [
     ['services', 'services'],
     ['case-studies', 'projects']
   ]) {
-    const response = await fetch(
+    const response = await cmsBuildFetch(
       'https://cms.netmarket.it/wp-json/netmarket/v1/' + archive + '?per_page=50&sort=priority',
       {
         headers: {
@@ -264,9 +266,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     JSON.stringify(
       {
         ...result,
-        source: 'authenticated-https-reviewed-import',
+        source: process.env.CMS_SSH_ENDPOINT
+          ? 'authenticated-ssh-reviewed-import'
+          : 'authenticated-https-reviewed-import',
         planSha256: createHash('sha256').update(raw).digest('hex'),
-        ...(editorial ? { editorialSha256: createHash('sha256').update(editorial).digest('hex') } : {}),
+        ...(editorial
+          ? { editorialSha256: createHash('sha256').update(editorial).digest('hex') }
+          : {}),
         sourceSha: process.env.GITHUB_SHA,
         runId: process.env.GITHUB_RUN_ID,
         collectionSha256: digests

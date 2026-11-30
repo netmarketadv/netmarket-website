@@ -54,8 +54,15 @@ export async function fetchCms<TSchema extends z.ZodTypeAny>(
     const env = getServerEnv();
     const publicEnv = getPublicEnv();
     const endpoint = new URL(path.replace(/^\//, ''), env.CMS_API_BASE_URL).toString();
+    const sshEndpoint = process.env.CMS_SSH_ENDPOINT;
+    const sshToken = process.env.CMS_SSH_TOKEN;
+    if (sshEndpoint && (!/^http:\/\/127\.0\.0\.1:\d+$/.test(sshEndpoint) || !sshToken))
+      throw new Error('Invalid local CMS SSH transport.');
+    const requestUrl = sshEndpoint ? new URL(path, sshEndpoint).toString() : endpoint;
     const headers: Record<string, string> = { Accept: 'application/json' };
-    if (env.CMS_BUILD_TOKEN) {
+    if (sshEndpoint) {
+      headers.Authorization = `Bearer ${sshToken}`;
+    } else if (env.CMS_BUILD_TOKEN) {
       headers.Authorization = `Bearer ${env.CMS_BUILD_TOKEN}`;
     } else if (env.CMS_BASIC_AUTH_USER && env.CMS_BASIC_AUTH_PASSWORD) {
       headers.Authorization = `Basic ${btoa(`${env.CMS_BASIC_AUTH_USER}:${env.CMS_BASIC_AUTH_PASSWORD}`)}`;
@@ -67,9 +74,13 @@ export async function fetchCms<TSchema extends z.ZodTypeAny>(
     let response: Response | undefined;
     for (attempts = 1; attempts <= 3; attempts++) {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10_000);
+      const timeout = setTimeout(() => controller.abort(), sshEndpoint ? 30_000 : 10_000);
       try {
-        response = await fetch(endpoint, { headers, signal: controller.signal });
+        response = await fetch(requestUrl, {
+          headers,
+          redirect: 'error',
+          signal: controller.signal
+        });
       } catch (error) {
         if (attempts === 3) throw error;
         retries.push('transport');
@@ -92,12 +103,14 @@ export async function fetchCms<TSchema extends z.ZodTypeAny>(
     try {
       const payload: unknown = await response.json();
       const parsed = parseEndpoint(path, schema, payload) as z.output<TSchema>;
+      const responseOrigin = new URL(response.url || requestUrl).origin;
       recordCmsAccess(path, {
         status: 'ok',
         authenticated:
-          Boolean(headers.Authorization) &&
-          new URL(response.url || endpoint).origin === new URL(endpoint).origin,
-        origin: new URL(response.url || endpoint).origin,
+          Boolean(headers.Authorization) && responseOrigin === new URL(requestUrl).origin,
+        origin:
+          sshEndpoint && responseOrigin === sshEndpoint ? new URL(endpoint).origin : responseOrigin,
+        transport: sshEndpoint ? 'ssh' : 'https',
         payload,
         attempts,
         retries

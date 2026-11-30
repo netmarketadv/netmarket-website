@@ -145,3 +145,28 @@ del candidate con i nuovi casi studio e le immagini aggiunte, mantenendo intatto
 Il gate production richiede reviewer, solo main e bypass amministrativo disabilitato.
 La suite motion è ripetibile con `pnpm test:e2e:motion` sui tre engine. Manifest, checkpoint
 e rollback dei contenuti sono descritti nel [rapporto unico Stape](stape-release-candidate.md).
+
+### Trasporto CMS via SSH
+
+Il bridge di build legge la REST API interna di WordPress tramite WP-CLI e una
+connessione SSH con verifica dell’host. Espone solo GET su loopback con un token
+valido per la durata della build. Gli audit registrano il trasporto, gli hash delle
+risposte, la paginazione e la provenienza. La verifica dei contenuti editoriali
+rilegge gli archivi e confronta i digest prima di accettare il pacchetto.
+
+### Pubblicazione automatica del frontend
+
+Il workflow `Publish frontend` si attiva con `PRODUCTION_AUTO_DEPLOY=true` sui
+merge a `main` che cambiano input del frontend. Prima dell’attivazione, GitHub
+deve richiedere una pull request e i job Quality Full su `main`, anche per gli
+amministratori. L’environment `production` resta vincolato al solo `main`.
+La pipeline legge lo SHA live via SSH, verifica che sia un antenato del commit,
+compila una volta, verifica l’artefatto e riusa il deploy atomico e il rollback
+allo SHA precedente. Il dispatch manuale dello stesso workflow permette di
+ripartire senza un nuovo commit. Se l’hosting intercetta gli smoke pubblici con
+una challenge, il riepilogo chiede una verifica esterna dello SHA e delle pagine.
+
+La variabile permette di sospendere i nuovi avvii automatici. Per riattivare le
+procedure protette storiche di rollback manuale o import CMS occorre ripristinare
+i reviewer dell’environment. La procedura di rollback del deploy automatico
+continua a usare lo snapshot del commit immediatamente precedente.
