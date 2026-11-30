@@ -36,14 +36,143 @@ const media = '/media/gestione-social';
 const channels = ['Instagram', 'Facebook', 'TikTok', 'LinkedIn'];
 const team = ['Greta', 'Enrico', 'Giacomo'];
 const posts = [
-  { client: 'MMM', file: 'mmm', color: '#aec8c7', tilt: '-3deg' },
-  { client: 'Giraldin', file: 'giraldin', color: '#7f96b5', tilt: '2deg' },
-  { client: 'Raviez', file: 'raviez', color: '#e8b9d8', tilt: '-2deg' },
-  { client: 'BRB', file: 'brb', color: '#79b9df', tilt: '3deg' },
-  { client: 'Netmarket', file: '', color: '#6a97ff', tilt: '1deg' },
-  { client: 'Elettrofercasa', file: 'elettrofercasa', color: '#c55453', tilt: '-3deg' },
-  { client: 'Pilates e altro', file: 'pilates', color: '#b5a17e', tilt: '2deg' },
-  { client: 'SCC', file: 'scc', color: '#ed91ab', tilt: '-2deg' }
+  {
+    client: 'AM Casa',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-am-casa-acfdb746.webp',
+    width: 640,
+    height: 800,
+    color: '#b5a17e',
+    tilt: '-3deg'
+  },
+  {
+    client: 'BRB',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-brb-b8632aa0.webp',
+    width: 640,
+    height: 800,
+    color: '#79b9df',
+    tilt: '2deg'
+  },
+  {
+    client: 'Elettrofercasa',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-elettrofercasa-455ce7ae.webp',
+    width: 480,
+    height: 599,
+    color: '#c55453',
+    tilt: '-2deg'
+  },
+  {
+    client: 'Innovasal',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-innovasal-b381ff33.webp',
+    width: 640,
+    height: 800,
+    color: '#aec8c7',
+    tilt: '3deg'
+  },
+  { client: 'Netmarket', src: '', color: '#6a97ff', tilt: '1deg' },
+  {
+    client: 'Pilates e altro',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-pilates-7e1c43c3.webp',
+    width: 640,
+    height: 800,
+    color: '#e8b9d8',
+    tilt: '-3deg'
+  },
+  {
+    client: 'SCC',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-01-scc-a4c3df3e.webp',
+    width: 640,
+    height: 800,
+    color: '#ed91ab',
+    tilt: '2deg'
+  },
+  {
+    client: 'AM Casa',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-am-casa-76b4c38d.webp',
+    width: 640,
+    height: 800,
+    color: '#b5a17e',
+    tilt: '-2deg'
+  },
+  {
+    client: 'BRB',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-brb-c3ddaa6e.webp',
+    width: 640,
+    height: 800,
+    color: '#79b9df',
+    tilt: '3deg'
+  },
+  {
+    client: 'Elettrofercasa',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-elettrofercasa-d847e97c.webp',
+    width: 640,
+    height: 800,
+    color: '#c55453',
+    tilt: '-3deg'
+  },
+  {
+    client: 'Innovasal',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-innovasal-38c2c8bc.webp',
+    width: 640,
+    height: 800,
+    color: '#aec8c7',
+    tilt: '2deg'
+  },
+  {
+    client: 'Pilates e altro',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-pilates-e4f88d1d.webp',
+    width: 640,
+    height: 800,
+    color: '#e8b9d8',
+    tilt: '-2deg'
+  },
+  {
+    client: 'SCC',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-02-scc-1e26414b.webp',
+    width: 640,
+    height: 800,
+    color: '#ed91ab',
+    tilt: '3deg'
+  },
+  {
+    client: 'BRB',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-03-brb-e1a17a94.webp',
+    width: 640,
+    height: 800,
+    color: '#79b9df',
+    tilt: '-3deg'
+  },
+  {
+    client: 'Pilates e altro',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-03-pilates-06b5d8c4.webp',
+    width: 640,
+    height: 800,
+    color: '#e8b9d8',
+    tilt: '2deg'
+  },
+  {
+    client: 'SCC',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-03-scc-c9b32226.webp',
+    width: 640,
+    height: 800,
+    color: '#ed91ab',
+    tilt: '-2deg'
+  },
+  {
+    client: 'BRB',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-04-brb-linkedin-f7e943de.webp',
+    width: 640,
+    height: 800,
+    color: '#79b9df',
+    tilt: '3deg'
+  },
+  {
+    client: 'BRB',
+    src: 'https://cms.netmarket.it/wp-content/uploads/2026/11/social-carosello-05-brb-linkedin-73bdbb2f.webp',
+    width: 640,
+    height: 800,
+    color: '#79b9df',
+    tilt: '-3deg'
+  }
 ];
 const roster = [
   ...teamMembers.map(({ displayName, fullName }) => ({
@@ -171,17 +300,17 @@ const comparison = [
             {
               [...posts, ...posts].map((post, index) => (
                 <figure
-                  class:list={['post-card', !post.file && 'post-invite']}
+                  class:list={['post-card', !post.src && 'post-invite']}
                   style={{ '--frame': post.color, '--tilt': post.tilt }}
                   aria-hidden={index >= posts.length ? 'true' : undefined}
                   data-infinite-rail-clone-start={index === posts.length ? '' : undefined}
                 >
-                  {post.file ? (
+                  {post.src ? (
                     <>
                       <img
-                        src={media + '/post/' + post.file + '.webp'}
-                        width="600"
-                        height="780"
+                        src={post.src}
+                        width={post.width}
+                        height={post.height}
                         alt=""
                         loading={index < 3 ? 'eager' : 'lazy'}
                         decoding="async"
