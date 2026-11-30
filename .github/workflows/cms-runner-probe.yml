@@ -1,0 +1,30 @@
+name: Diagnose CMS runner
+on:
+  push:
+    branches: [codex/diagnose-cms-runner]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check response without printing its body
+        run: |
+          node --input-type=module <<'JS'
+          const url = 'https://cms.netmarket.it/wp-json/netmarket/v1/health';
+          for (const userAgent of ['node', 'Netmarket-CMS-Build/1.0 (+https://netmarket.it)']) {
+            for (const target of [url, url + '?nm_probe=' + Date.now()]) {
+              const response = await fetch(target, {
+                headers: {accept:'application/json', 'user-agent':userAgent},
+                redirect:'manual', signal: AbortSignal.timeout(15_000)
+              });
+              const body = await response.text();
+              let health = false;
+              try { health = JSON.parse(body).status === 'ok'; } catch {}
+              console.log(JSON.stringify({userAgent, bust:target !== url, status:response.status,
+                contentType:response.headers.get('content-type'), health,
+                siteGroundChallenge:/sgcaptcha|robot challenge|checking the site connection security|\.well-known\/captcha/i.test(body),
+                challengeRedirect:/sgcaptcha|\.well-known\/captcha/i.test(response.headers.get('location') || '')}));
+            }
+          }
+          JS
