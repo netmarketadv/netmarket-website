@@ -196,3 +196,16 @@ test('shows both examples before the lead metric and links to the call', async (
     await expect(page.locator(id + ' .roster')).toContainText('Elisa Sibelia');
   }
 });
+
+test('shows the offer until midnight in Italy and hides it at expiry', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T22:59:59Z'));
+  await page.goto(landing);
+  const offers = page.locator('[data-social-offer]');
+  await expect(offers.filter({ visible: true })).toHaveCount(2);
+  await expect(offers.first()).toContainText('−20%');
+  await expect(offers.first().locator('time')).toHaveAttribute('datetime', '2026-12-31');
+
+  await page.clock.setFixedTime(new Date('2026-12-31T23:00:00Z'));
+  await page.reload();
+  await expect(offers.filter({ visible: true })).toHaveCount(0);
+});

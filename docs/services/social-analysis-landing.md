@@ -19,3 +19,5 @@ Il CMS conferma l’acquisizione commerciale con JSON `{"success":true}` dopo l�
 ## Verifica
 
 Lo smoke mirato è `apps/web/tests/e2e-smoke/social-analysis.spec.ts`. Intercetta la richiesta CMS e controlla campagne, focus, campi obbligatori, errore HTTP, risposta HTML, errore di rete, riprova, doppio invio e dati analytics. Per verificare la consegna vera usare staging con un nominativo riconoscibile, UTM dedicati e un controllo in posta e nella fonte NØD. I link definitivi delle campagne appartengono al dominio production dopo il rilascio protetto.
+
+La landing mostra il −20% sulla gestione social e sui servizi collegati vicino alla CTA e al modulo fino al 31 dicembre 2026 incluso, ora italiana. L’offerta si nasconde alla scadenza anche con la pagina servita da una cache.
