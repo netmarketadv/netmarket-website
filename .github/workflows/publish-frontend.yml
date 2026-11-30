@@ -1,0 +1,205 @@
+name: Publish frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'data/releases/**'
+      - 'infrastructure/**'
+      - '.github/workflows/publish-frontend.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ vars.PRODUCTION_AUTO_DEPLOY == 'true' && github.ref == 'refs/heads/main' && github.ref_protected }}
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PUBLIC_SITE_URL: https://netmarket.it
+      PUBLIC_CMS_URL: https://cms.netmarket.it
+      PUBLIC_DEPLOY_ENV: production
+      PUBLIC_ANALYTICS_ENABLED: 'true'
+      PUBLIC_GTM_ID: GTM-K782CJ46
+      PUBLIC_BUILD_SHA: ${{ github.sha }}
+      CMS_API_BASE_URL: https://cms.netmarket.it/wp-json/netmarket/v1/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify canonical release and current main
+        run: |
+          set -Eeuo pipefail
+          test "$GITHUB_REPOSITORY" = netmarketadv/netmarket-website
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_REF_PROTECTED" = true
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.13.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read and verify current production release
+        run: |
+          set -Eeuo pipefail
+          script=infrastructure/scripts/verify-production-release.sh
+          sha="$(bash "$script" --read-sha --host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH")"
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+          bash "$script" --host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH" --sha "$sha"
+          echo "EXPECTED_LIVE_SHA=$sha" >> "$GITHUB_ENV"
+          echo "PUBLIC_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_PRODUCTION_DEPLOY_PATH: ${{ secrets.SG_PRODUCTION_DEPLOY_PATH }}
+      - name: Build and verify release with authenticated CMS
+        if: env.EXPECTED_LIVE_SHA != github.sha
+        run: |
+          node infrastructure/scripts/verify-stape-invariants.mjs
+          node infrastructure/scripts/with-cms-ssh.mjs bash -e -c '
+            node infrastructure/scripts/preflight-production-cms.mjs
+            node infrastructure/scripts/build-production-candidate.mjs
+            node infrastructure/migrations/stape/audit-import.mjs
+          '
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_CMS_WORDPRESS_PATH: ${{ secrets.SG_CMS_WORDPRESS_PATH }}
+          CMS_BUILD_PROVENANCE_PATH: artifacts/production-candidate-${{ github.sha }}/cms-access.jsonl
+          CMS_IMPORT_AUDIT_PATH: artifacts/production-candidate-${{ github.sha }}/cms-import-audit.json
+      - name: Smoke the artifact before switching production
+        if: env.EXPECTED_LIVE_SHA != github.sha
+        run: |
+          set -Eeuo pipefail
+          pnpm --filter @netmarket/web exec playwright install --with-deps chromium
+          pnpm --filter @netmarket/web preview --host 127.0.0.1 --port 4322 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4322/ >/dev/null
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4322 STAPE_EXPECT_TRACKING=true pnpm test:e2e:smoke stape-tracking.spec.ts
+      - name: Archive verified release
+        if: env.EXPECTED_LIVE_SHA != github.sha
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-candidate-${{ github.sha }}
+          path: artifacts/production-candidate-${{ github.sha }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify current main before publication
+        if: env.EXPECTED_LIVE_SHA != github.sha
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+
+      - name: Verify live CMS supports contact and career forms
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: node infrastructure/scripts/smoke-cms-forms.mjs
+
+      - name: Verify candidate integrity immediately before publication
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: node infrastructure/scripts/verify-production-candidate.mjs
+
+      - name: Production deploy dry-run
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: infrastructure/scripts/deploy-production.sh --dry-run --host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_PRODUCTION_DEPLOY_PATH: ${{ secrets.SG_PRODUCTION_DEPLOY_PATH }}
+
+      - name: Deploy production atomically
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: infrastructure/scripts/deploy-production.sh --execute --host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_PRODUCTION_DEPLOY_PATH: ${{ secrets.SG_PRODUCTION_DEPLOY_PATH }}
+
+      - name: Mark deploy completed
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: echo "DEPLOY_COMPLETED=true" >> "$GITHUB_ENV"
+
+      - name: Verify deployed artifact over SSH
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        run: infrastructure/scripts/verify-production-release.sh --host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH" --sha "$GITHUB_SHA"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_PRODUCTION_DEPLOY_PATH: ${{ secrets.SG_PRODUCTION_DEPLOY_PATH }}
+
+      - name: Detect SiteGround production runner challenge
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha }}
+        id: production_challenge
+        run: node infrastructure/scripts/detect-production-challenge.mjs
+
+      - name: Production smoke
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha && steps.production_challenge.outputs.challenged != 'true' }}
+        run: node infrastructure/scripts/smoke-production.mjs
+        env:
+          EXPECTED_BUILD_SHA: ${{ github.sha }}
+      - name: SEO smoke
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha && steps.production_challenge.outputs.challenged != 'true' }}
+        run: node infrastructure/scripts/seo-smoke-production.mjs
+      - name: Validate every legacy redirect
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha && steps.production_challenge.outputs.challenged != 'true' }}
+        run: node infrastructure/scripts/validate-production-redirects.mjs
+
+      - name: Record deferred public validation
+        if: ${{ env.EXPECTED_LIVE_SHA != github.sha && steps.production_challenge.outputs.challenged == 'true' }}
+        run: |
+          echo "::warning::SiteGround ha intercettato il runner GitHub con la challenge HTTP 202. Artifact verificato via SSH; smoke, SEO e redirect pubblici devono essere eseguiti da una rete esterna."
+          echo "### Validazione pubblica differita" >> "$GITHUB_STEP_SUMMARY"
+          echo "SiteGround ha restituito la challenge HTTP 202 al runner GitHub. L'artifact live e stato verificato via SSH; completare smoke, SEO e redirect da una rete esterna." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload redirect report
+        if: ${{ always() && env.EXPECTED_LIVE_SHA != github.sha }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-redirect-report-${{ github.sha }}
+          path: artifacts/production-redirect-report.*
+          if-no-files-found: ignore
+
+      - name: Automatic rollback after failed post-deploy validation
+        if: ${{ failure() && env.DEPLOY_COMPLETED == 'true' && env.EXPECTED_LIVE_SHA != github.sha }}
+        run: |
+          set -Eeuo pipefail
+          args=(--host netmarket.it --path "$SG_PRODUCTION_DEPLOY_PATH" --snapshot "before-$PUBLIC_BUILD_SHA" --current "$PUBLIC_BUILD_SHA" --restore "$EXPECTED_LIVE_SHA")
+          plan="$(bash infrastructure/scripts/manual-rollback-production.sh --dry-run "${args[@]}")"
+          printf '%s\n' "$plan"
+          digest="$(printf '%s\n' "$plan" | sed -n 's/^digest=//p')"
+          bash infrastructure/scripts/manual-rollback-production.sh --execute "${args[@]}" --digest "$digest" --confirm "ROLLBACK NETMARKET $PUBLIC_BUILD_SHA TO $EXPECTED_LIVE_SHA"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_PRODUCTION_DEPLOY_PATH: ${{ secrets.SG_PRODUCTION_DEPLOY_PATH }}
