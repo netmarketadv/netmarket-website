@@ -108,13 +108,23 @@ test('keeps navigation and post previews inside the landing', async ({ page }) =
   await page.goto(landing);
   const rail = page.getByRole('region', { name: 'Carosello dei post' });
   await expect(rail.locator('figure:not([aria-hidden]) figcaption')).toHaveText([
-    'MMM',
-    'Giraldin',
-    'Raviez',
+    'AM Casa',
     'BRB',
     'Elettrofercasa',
+    'Innovasal',
     'Pilates e altro',
-    'SCC'
+    'SCC',
+    'AM Casa',
+    'BRB',
+    'Elettrofercasa',
+    'Innovasal',
+    'Pilates e altro',
+    'SCC',
+    'BRB',
+    'Pilates e altro',
+    'SCC',
+    'BRB',
+    'BRB'
   ]);
   await expect(page.locator('a[href]:not([href^="#"])')).toHaveCount(0);
   await expect(page.locator('footer nav')).toHaveCount(0);
