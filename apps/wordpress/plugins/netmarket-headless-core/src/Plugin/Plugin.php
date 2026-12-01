@@ -6,6 +6,7 @@ namespace Netmarket\HeadlessCore\Plugin;
 
 use Netmarket\HeadlessCore\Admin\MetaBoxes;
 use Netmarket\HeadlessCore\ContentTypes\Registry as ContentRegistry;
+use Netmarket\HeadlessCore\Integrations\SocialContact;
 use Netmarket\HeadlessCore\Rest\Routes;
 use Netmarket\HeadlessCore\Taxonomies\Registry as TaxonomyRegistry;
 
@@ -50,6 +51,7 @@ final class Plugin
         add_action('save_post', [$metaBoxes, 'save'], 10, 2);
         add_action('admin_enqueue_scripts', [$metaBoxes, 'enqueue']);
         add_action(\Netmarket\HeadlessCore\Integrations\AdvertisingWebhook::HOOK, [\Netmarket\HeadlessCore\Integrations\AdvertisingWebhook::class, 'deliver'], 10, 2);
+        add_filter('rest_endpoints', [SocialContact::class, 'register']);
         add_action('rest_api_init', [new Routes($taxonomies), 'register']);
     }
 }

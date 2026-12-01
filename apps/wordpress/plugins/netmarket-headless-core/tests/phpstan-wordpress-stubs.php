@@ -71,6 +71,9 @@ class WP_REST_Response
     {
     }
 
+    public function get_status(): int { return 200; }
+    public function get_data(): mixed { return []; }
+
     public function header(string $key, string $value): void
     {
     }
@@ -90,6 +93,8 @@ class WP_Query
 }
 
 function add_action(...$args): void {}
+function add_filter(...$args): bool { return true; }
+function remove_filter(...$args): bool { return true; }
 function add_meta_box(...$args): void {}
 function wp_enqueue_media(...$args): void {}
 function wp_enqueue_style(...$args): void {}

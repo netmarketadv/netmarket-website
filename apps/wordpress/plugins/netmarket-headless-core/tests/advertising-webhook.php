@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/Integrations/AdvertisingWebhook.php';
 use Netmarket\HeadlessCore\Integrations\AdvertisingWebhook;
+use Netmarket\HeadlessCore\Integrations\SocialContact;
+require __DIR__ . '/../src/Integrations/SocialContact.php';
 
 $endpoint = 'https://nod.netmarket.it/functions/inboundWebhook?source_id=test&key=test';
 $responseCode = 200;
 $responseBody = '{"success":true}';
 $calls = [];
 $scheduled = [];
-function get_option(string $key, mixed $default = false): mixed { global $endpoint; return $endpoint; }
+function get_option(string $key, mixed $default = false): mixed { global $endpoint, $lastOption; if ($key === 'nmhc_social_analysis_webhook_key') { return 'local-mock-key'; } $lastOption = $key; return $endpoint; }
 function wp_json_encode(mixed $data): string { return json_encode($data, JSON_THROW_ON_ERROR); }
 function wp_remote_post(string $url, array $args): array { global $calls; $calls[] = [$url, $args]; return []; }
 function is_wp_error(mixed $value): bool { return false; }
@@ -51,6 +53,7 @@ echo "Advertising webhook tests passed.\n";
 // Exercise the real contact validator. Privacy remains false so no test can send mail.
 require __DIR__ . '/../src/Taxonomies/Registry.php';
 require __DIR__ . '/../src/Rest/Routes.php';
+function sanitize_key(string $key): string { return strtolower($key); }
 function sanitize_text_field(string $value): string { return trim(strip_tags($value)); }
 function sanitize_textarea_field(string $value): string { return trim(strip_tags($value)); }
 function sanitize_email(string $value): string { return $value; }
@@ -64,6 +67,8 @@ class WP_REST_Request {
 class WP_REST_Response {
     public function __construct(public array $data, public int $status = 200) {}
     public function header(string $name, string $value): void {}
+    public function get_status(): int { return $this->status; }
+    public function get_data(): array { return $this->data; }
 }
 $routes = new \Netmarket\HeadlessCore\Rest\Routes(new \Netmarket\HeadlessCore\Taxonomies\Registry());
 foreach ([
@@ -90,8 +95,13 @@ $mailCalls = [];
 function get_transient(string $key): int { return 0; }
 function set_transient(string $key, mixed $value, int $ttl): bool { return true; }
 function apply_filters(string $name, mixed $value): mixed { return $value; }
+function add_filter(string $name, callable $callback): bool { global $mailFilter; $mailFilter = $callback; return true; }
+function remove_filter(string $name, callable $callback): bool { global $mailFilter; $mailFilter = null; return true; }
 function wp_mail(string $to, string $subject, string $body, array $headers, array $attachments): bool {
-    global $mailCalls;
+    global $mailCalls, $mailFilter;
+    if ($mailFilter) {
+        $headers = $mailFilter(['message' => $body, 'headers' => $headers])['headers'];
+    }
     $mailCalls[] = compact('to', 'subject', 'body', 'headers');
     return true;
 }
@@ -113,3 +123,29 @@ check(count($mailCalls) === 1, 'Invalid channel must never send mail');
 $response = $routes->contactForm(new WP_REST_Request(array_merge($payload, ['sourceUrl' => 'https://netmarket.it/contatti/'])));
 check($response->status === 422 && isset($response->data['fields']['message']), 'Other forms still require message');
 echo "Advertising optional message, channel and mail routing tests passed.\n";
+
+$social = ['service' => 'gestione-social', 'name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
+    'message' => 'Analisi social gratuita — Più richieste', 'privacyConsent' => true,
+    'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'utm' => ['utm_source' => 'instagram'],
+    'social' => ['sector' => 'fitness', 'goal' => 'Più richieste', 'profile' => '@demo']];
+$endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-2222-4333-8444-555555555555';
+$responseCode = 202;
+$responseBody = '{"status":"queued","event_id":"11111111-2222-4333-8444-666666666666"}';
+$callback = SocialContact::register(['/netmarket/v1/forms/contact' => [['callback' => [$routes, 'contactForm']]]])['/netmarket/v1/forms/contact'][0]['callback'];
+$response = $callback(new WP_REST_Request($social));
+check($response->status === 200, 'Social lead requires only an email contact');
+check($lastOption === 'nmhc_social_analysis_webhook_url', 'Social must use its own CRM source');
+check(in_array('Cc: giacomo@netmarket.it', end($mailCalls)['headers'], true), 'Social must copy Giacomo');
+$sentRequest = end($calls)[1];
+$sentLead = json_decode($sentRequest['body'], true);
+check($sentRequest['headers']['Idempotency-Key'] === $sentLead['request_id'], 'Retries keep the same NØD delivery key');
+check($sentRequest['headers']['X-NOD-Key'] === 'local-mock-key', 'NØD uses the private source key header');
+check($sentLead['message'] === $social['message'], 'Preserve customer message');
+check($sentLead['objective'] === 'Più richieste' && $sentLead['sector'] === 'fitness'
+    && $sentLead['profile'] === '@demo' && $sentLead['utm']['utm_source'] === 'instagram', 'Send structured sales context');
+$priorCalls = count($calls);
+$social['privacyConsent'] = false;
+$response = $callback(new WP_REST_Request($social));
+check($response->status === 422 && count($calls) === $priorCalls, 'Missing consent cannot acquire a lead');
+check(! AdvertisingWebhook::isSocialAnalysis('https://example.com/gestione-social/'), 'Reject other landing hosts');
+echo "Social campaign source, validation and delivery passed.\n";
