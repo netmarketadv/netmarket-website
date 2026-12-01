@@ -188,6 +188,13 @@ test('shows both examples before the lead metric and links to the call', async (
   await page.goto(landing + '#percorsi-social');
   const section = page.locator('#percorsi-social');
   await expect(section.locator('article:visible')).toHaveCount(2);
+  const scenes = section.locator('.scenes img');
+  for (const [index, filename] of ['arredamento.jpg', 'palestra.jpg'].entries()) {
+    await expect(scenes.nth(index)).toHaveAttribute(
+      'src',
+      'https://cms.netmarket.it/wp-content/uploads/2026/12/' + filename
+    );
+  }
   await expect(section.locator('+ .metric')).toHaveCount(1);
   await section.getByRole('link').click();
   await expect(page).toHaveURL(/#analisi$/);
