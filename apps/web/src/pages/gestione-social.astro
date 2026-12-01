@@ -363,11 +363,11 @@ const comparison = [
           <article>
             <figure data-reveal="media">
               <img
-                src={media + '/riprese-showroom.webp'}
+                src="https://cms.netmarket.it/wp-content/uploads/2026/12/arredamento.jpg"
                 loading="lazy"
-                width="1100"
-                height="733"
-                alt="Una videomaker riprende un artigiano mentre mostra l’incastro di un cassetto"
+                width="1101"
+                height="735"
+                alt="Illustrazione del percorso da un reel su un cassetto a una visita in showroom"
               /><figcaption>Showroom</figcaption>
             </figure><h3>Dal dettaglio del legno alla visita in negozio.</h3><p>
               Mostri l’incastro di un cassetto. Una persona salva il video mentre arreda casa. Una
@@ -378,11 +378,11 @@ const comparison = [
           <article>
             <figure data-reveal="media">
               <img
-                src={media + '/prima-lezione.webp'}
+                src="https://cms.netmarket.it/wp-content/uploads/2026/12/palestra.jpg"
                 loading="lazy"
-                width="660"
-                height="825"
-                alt="Un’istruttrice mostra a una nuova allieva come prepararsi alla prima lezione di Pilates"
+                width="661"
+                height="826"
+                alt="Illustrazione del percorso da un reel di Pilates a una lezione in studio"
               /><figcaption>Fitness</figcaption>
             </figure><h3>Da «sarà adatto a me?» a una prova in studio.</h3><p>
               Chi esita a iscriversi vede come accogli un nuovo allievo. Riconosce l’istruttrice,
@@ -1190,11 +1190,13 @@ const comparison = [
     position: relative;
     overflow: hidden;
     border-radius: 1rem;
+    background: var(--nm-color-blue-soft);
   }
   .scenes img {
     width: 100%;
     height: clamp(15rem, 28vw, 27rem);
-    object-fit: cover;
+    display: block;
+    object-fit: contain;
   }
   .scenes figcaption {
     position: absolute;
@@ -1426,7 +1428,6 @@ const comparison = [
       height: auto;
       max-height: 24rem;
       aspect-ratio: 1.35;
-      object-fit: cover;
     }
   }
   @media (max-width: 420px) {
