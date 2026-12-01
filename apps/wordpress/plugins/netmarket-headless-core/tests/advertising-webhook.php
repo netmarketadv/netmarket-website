@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../src/Integrations/AdvertisingWebhook.php';
 use Netmarket\HeadlessCore\Integrations\AdvertisingWebhook;
+use Netmarket\HeadlessCore\Integrations\SocialContact;
+require __DIR__ . '/../src/Integrations/SocialContact.php';
 
 $endpoint = 'https://nod.netmarket.it/functions/inboundWebhook?source_id=test&key=test';
 $responseCode = 200;
@@ -65,6 +67,8 @@ class WP_REST_Request {
 class WP_REST_Response {
     public function __construct(public array $data, public int $status = 200) {}
     public function header(string $name, string $value): void {}
+    public function get_status(): int { return $this->status; }
+    public function get_data(): array { return $this->data; }
 }
 $routes = new \Netmarket\HeadlessCore\Rest\Routes(new \Netmarket\HeadlessCore\Taxonomies\Registry());
 foreach ([
@@ -91,8 +95,13 @@ $mailCalls = [];
 function get_transient(string $key): int { return 0; }
 function set_transient(string $key, mixed $value, int $ttl): bool { return true; }
 function apply_filters(string $name, mixed $value): mixed { return $value; }
+function add_filter(string $name, callable $callback): bool { global $mailFilter; $mailFilter = $callback; return true; }
+function remove_filter(string $name, callable $callback): bool { global $mailFilter; $mailFilter = null; return true; }
 function wp_mail(string $to, string $subject, string $body, array $headers, array $attachments): bool {
-    global $mailCalls;
+    global $mailCalls, $mailFilter;
+    if ($mailFilter) {
+        $headers = $mailFilter(['message' => $body, 'headers' => $headers])['headers'];
+    }
     $mailCalls[] = compact('to', 'subject', 'body', 'headers');
     return true;
 }
@@ -115,14 +124,15 @@ $response = $routes->contactForm(new WP_REST_Request(array_merge($payload, ['sou
 check($response->status === 422 && isset($response->data['fields']['message']), 'Other forms still require message');
 echo "Advertising optional message, channel and mail routing tests passed.\n";
 
-$social = ['name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
+$social = ['service' => 'gestione-social', 'name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
     'message' => 'Analisi social gratuita — Più richieste', 'privacyConsent' => true,
     'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'utm' => ['utm_source' => 'instagram'],
     'social' => ['sector' => 'fitness', 'goal' => 'Più richieste', 'profile' => '@demo']];
 $endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-2222-4333-8444-555555555555';
 $responseCode = 202;
 $responseBody = '{"status":"queued","event_id":"11111111-2222-4333-8444-666666666666"}';
-$response = $routes->contactForm(new WP_REST_Request($social));
+$callback = SocialContact::register(['/netmarket/v1/forms/contact' => [['callback' => [$routes, 'contactForm']]]])['/netmarket/v1/forms/contact'][0]['callback'];
+$response = $callback(new WP_REST_Request($social));
 check($response->status === 200, 'Social lead requires only an email contact');
 check($lastOption === 'nmhc_social_analysis_webhook_url', 'Social must use its own CRM source');
 check(in_array('Cc: giacomo@netmarket.it', end($mailCalls)['headers'], true), 'Social must copy Giacomo');
@@ -134,8 +144,8 @@ check($sentLead['message'] === $social['message'], 'Preserve customer message');
 check($sentLead['objective'] === 'Più richieste' && $sentLead['sector'] === 'fitness'
     && $sentLead['profile'] === '@demo' && $sentLead['utm']['utm_source'] === 'instagram', 'Send structured sales context');
 $priorCalls = count($calls);
-$social['social']['goal'] = '';
-$response = $routes->contactForm(new WP_REST_Request($social));
-check($response->status === 422 && count($calls) === $priorCalls, 'Invalid objective cannot acquire a lead');
+$social['privacyConsent'] = false;
+$response = $callback(new WP_REST_Request($social));
+check($response->status === 422 && count($calls) === $priorCalls, 'Missing consent cannot acquire a lead');
 check(! AdvertisingWebhook::isSocialAnalysis('https://example.com/gestione-social/'), 'Reject other landing hosts');
 echo "Social campaign source, validation and delivery passed.\n";

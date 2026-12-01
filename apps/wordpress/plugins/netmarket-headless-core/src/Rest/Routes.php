@@ -6,7 +6,6 @@ namespace Netmarket\HeadlessCore\Rest;
 
 use Netmarket\HeadlessCore\Content\Media;
 use Netmarket\HeadlessCore\Content\Relations;
-use Netmarket\HeadlessCore\Integrations\AdvertisingWebhook;
 use Netmarket\HeadlessCore\Taxonomies\Registry as TaxonomyRegistry;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -122,24 +121,7 @@ final class Routes
         $cvPath = '';
         $cvName = '';
 
-        $social = AdvertisingWebhook::isSocialAnalysis($sourceUrl);
-        $details = is_array($payload['social'] ?? null) ? $payload['social'] : [];
-        $goal = sanitize_text_field(is_string($details['goal'] ?? null) ? $details['goal'] : '');
-        $sector = sanitize_text_field(is_string($details['sector'] ?? null) ? $details['sector'] : '');
-        $profile = sanitize_text_field(is_string($details['profile'] ?? null) ? $details['profile'] : '');
         $errors = [];
-        if ($social) {
-            if ($company === '') {
-                $errors['company'] = 'required_company';
-            }
-            if (! in_array($goal, ['Più richieste', 'Più appuntamenti o iscritti', 'Più vendite online', 'Vorrei capire da dove partire'], true)) {
-                $errors['goal'] = 'invalid_goal';
-            }
-            if (! in_array($sector, ['generale', 'fitness', 'showroom'], true) || mb_strlen($profile) > 240) {
-                $errors['social'] = 'invalid_social_details';
-            }
-            $service = 'gestione-social';
-        }
         if ($website !== '') {
             $errors['website'] = 'bot_detected';
         }
@@ -152,7 +134,7 @@ final class Routes
         if (mb_strlen($company) > 120) {
             $errors['company'] = 'invalid_company';
         }
-        $requiresPhone = AdvertisingWebhook::isAdvertising($sourceUrl);
+        $requiresPhone = \Netmarket\HeadlessCore\Integrations\AdvertisingWebhook::isAdvertising($sourceUrl);
         if (mb_strlen($phone) > 40 || ($requiresPhone && ! preg_match('/^[0-9]+$/D', $phone))) {
             $errors['phone'] = 'invalid_phone';
         }
@@ -245,7 +227,7 @@ final class Routes
         if ($cc !== '') {
             $headers[] = 'Cc: ' . $cc;
         }
-        if (($requiresPhone || $social) && strcasecmp($cc, 'giacomo@netmarket.it') !== 0) {
+        if ($requiresPhone && $cc !== 'giacomo@netmarket.it') {
             $headers[] = 'Cc: giacomo@netmarket.it';
         }
 
@@ -256,15 +238,14 @@ final class Routes
             return new WP_REST_Response(['code' => 'mail_failed', 'message' => 'Invio non disponibile. Riprova più tardi.'], 500);
         }
 
-        if ($requiresPhone || $social) {
-            AdvertisingWebhook::deliver([
+        if (\Netmarket\HeadlessCore\Integrations\AdvertisingWebhook::isAdvertising($sourceUrl)) {
+            \Netmarket\HeadlessCore\Integrations\AdvertisingWebhook::deliver([
                 'request_id' => $requestId,
                 'name' => $name,
                 'email' => $email,
                 'company' => $company,
                 'phone' => $phone,
-                'objective' => $social ? $goal : $service,
-                ...($social ? ['service' => $service, 'sector' => $sector, 'profile' => $profile] : []),
+                'objective' => $service,
                 'channel' => $channel,
                 'message' => $message,
                 'sourceUrl' => $sourceUrl,
