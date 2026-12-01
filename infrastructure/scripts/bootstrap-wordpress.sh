@@ -92,3 +92,4 @@ configure_webhook() {
 }
 configure_webhook nmhc_advertising_webhook_url "${ADVERTISING_WEBHOOK_URL:-}"
 configure_webhook nmhc_social_analysis_webhook_url "${SOCIAL_ANALYSIS_WEBHOOK_URL:-}"
+configure_webhook nmhc_social_analysis_webhook_key "${SOCIAL_ANALYSIS_WEBHOOK_KEY:-}"

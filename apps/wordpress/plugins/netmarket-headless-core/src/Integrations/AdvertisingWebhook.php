@@ -36,6 +36,14 @@ final class AdvertisingWebhook
             && ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['port']);
     }
 
+    public static function validSocialEndpoint(string $url): bool
+    {
+        return preg_match(
+            '~\Ahttps://nod\.netmarket\.it/api/webhooks/inbound\?source_id=[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z~D',
+            $url
+        ) === 1;
+    }
+
     /** @param array<string, mixed> $lead */
     public static function deliver(array $lead, int $attempt = 0): void
     {
@@ -43,17 +51,33 @@ final class AdvertisingWebhook
         $option = $social ? 'nmhc_social_analysis_webhook_url' : 'nmhc_advertising_webhook_url';
         $url = (string) get_option($option, '');
         $status = 'configuration_missing';
-        if (self::validEndpoint($url)) {
+        $headers = ['Content-Type' => 'application/json', 'Accept' => 'application/json'];
+        if ($social) {
+            $key = (string) get_option('nmhc_social_analysis_webhook_key', '');
+            if (! self::validSocialEndpoint($url) || $key === '' || strlen($key) > 512 || preg_match('/[\r\n]/', $key)) {
+                self::log($lead, $status);
+                return;
+            }
+            $headers['X-NOD-Key'] = $key;
+            $headers['Idempotency-Key'] = (string) ($lead['request_id'] ?? '');
+        }
+        if ($social || self::validEndpoint($url)) {
             $response = wp_remote_post($url, [
                 'timeout' => 12,
                 'redirection' => 0,
-                'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
+                'headers' => $headers,
                 'body' => wp_json_encode($lead),
             ]);
             $code = is_wp_error($response) ? 0 : wp_remote_retrieve_response_code($response);
             $body = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
             $accepted = $code >= 200 && $code < 300 && is_array($body)
                 && ! isset($body['error']) && ($body['success'] ?? true) !== false;
+            if ($social) {
+                $receipt = is_array($body) ? ($body['event_id'] ?? null) : null;
+                $accepted = $code === 202 && ($body['status'] ?? null) === 'queued'
+                    && is_string($receipt)
+                    && preg_match('/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/i', $receipt) === 1;
+            }
             $status = $accepted ? 'delivered' : 'delivery_failed';
             if ($accepted) {
                 self::log($lead, $status);

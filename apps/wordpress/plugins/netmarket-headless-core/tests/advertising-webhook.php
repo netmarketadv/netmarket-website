@@ -10,7 +10,7 @@ $responseCode = 200;
 $responseBody = '{"success":true}';
 $calls = [];
 $scheduled = [];
-function get_option(string $key, mixed $default = false): mixed { global $endpoint, $lastOption; $lastOption = $key; return $endpoint; }
+function get_option(string $key, mixed $default = false): mixed { global $endpoint, $lastOption; if ($key === 'nmhc_social_analysis_webhook_key') { return 'local-mock-key'; } $lastOption = $key; return $endpoint; }
 function wp_json_encode(mixed $data): string { return json_encode($data, JSON_THROW_ON_ERROR); }
 function wp_remote_post(string $url, array $args): array { global $calls; $calls[] = [$url, $args]; return []; }
 function is_wp_error(mixed $value): bool { return false; }
@@ -119,13 +119,18 @@ $social = ['name' => 'QA Social', 'email' => 'test@example.invalid', 'company' =
     'message' => 'Analisi social gratuita — Più richieste', 'privacyConsent' => true,
     'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'utm' => ['utm_source' => 'instagram'],
     'social' => ['sector' => 'fitness', 'goal' => 'Più richieste', 'profile' => '@demo']];
-$endpoint = 'https://nod.netmarket.it/functions/inboundWebhook?source_id=social-test';
-$responseCode = 200;
-$responseBody = '{"success":true}';
+$endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-2222-4333-8444-555555555555';
+$responseCode = 202;
+$responseBody = '{"status":"queued","event_id":"11111111-2222-4333-8444-666666666666"}';
 $response = $routes->contactForm(new WP_REST_Request($social));
 check($response->status === 200, 'Social lead requires only an email contact');
 check($lastOption === 'nmhc_social_analysis_webhook_url', 'Social must use its own CRM source');
-$sentLead = json_decode(end($calls)[1]['body'], true);
+check(in_array('Cc: giacomo@netmarket.it', end($mailCalls)['headers'], true), 'Social must copy Giacomo');
+$sentRequest = end($calls)[1];
+$sentLead = json_decode($sentRequest['body'], true);
+check($sentRequest['headers']['Idempotency-Key'] === $sentLead['request_id'], 'Retries keep the same NØD delivery key');
+check($sentRequest['headers']['X-NOD-Key'] === 'local-mock-key', 'NØD uses the private source key header');
+check($sentLead['message'] === $social['message'], 'Preserve customer message');
 check($sentLead['objective'] === 'Più richieste' && $sentLead['sector'] === 'fitness'
     && $sentLead['profile'] === '@demo' && $sentLead['utm']['utm_source'] === 'instagram', 'Send structured sales context');
 $priorCalls = count($calls);

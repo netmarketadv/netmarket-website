@@ -139,7 +139,6 @@ final class Routes
                 $errors['social'] = 'invalid_social_details';
             }
             $service = 'gestione-social';
-            $message = "Analisi social gratuita — $goal\nSettore: $sector" . ($profile !== '' ? "\nSito o profilo: $profile" : '');
         }
         if ($website !== '') {
             $errors['website'] = 'bot_detected';
@@ -246,7 +245,7 @@ final class Routes
         if ($cc !== '') {
             $headers[] = 'Cc: ' . $cc;
         }
-        if ($requiresPhone && $cc !== 'giacomo@netmarket.it') {
+        if (($requiresPhone || $social) && strcasecmp($cc, 'giacomo@netmarket.it') !== 0) {
             $headers[] = 'Cc: giacomo@netmarket.it';
         }
 
