@@ -20,17 +20,33 @@ import '@/styles/forms.css';
       <input name="company" autocomplete="organization" required maxlength="120" />
     </label>
   </div>
-  <label class="contact-form__field">
-    <span>La tua email</span>
-    <input
-      type="email"
-      name="email"
-      autocomplete="email"
-      inputmode="email"
-      required
-      maxlength="254"
-    />
-  </label>
+  <div class="contact-form__grid">
+    <label class="contact-form__field">
+      <span>La tua email</span>
+      <input
+        type="email"
+        name="email"
+        autocomplete="email"
+        inputmode="email"
+        required
+        maxlength="254"
+      />
+    </label>
+
+    <label class="contact-form__field">
+      <span>Numero di telefono</span>
+      <input
+        type="tel"
+        name="phone"
+        autocomplete="tel"
+        required
+        maxlength="40"
+        pattern={String.raw`(?=(?:\D*\d){6,15}\D*$)\+?[0-9 .\(\)\-]+`}
+        title="Inserisci un numero di telefono da 6 a 15 cifre. Puoi usare il prefisso internazionale."
+        placeholder="+39"
+      />
+    </label>
+  </div>
   <label class="contact-form__field">
     <span>Cosa vorresti ottenere?</span>
     <span class="contact-form__select">
@@ -115,7 +131,7 @@ import '@/styles/forms.css';
       if (locked) return;
 
       for (const field of form.querySelectorAll<HTMLInputElement>(
-        'input[name="name"], input[name="company"], input[name="email"]'
+        'input[name="name"], input[name="company"], input[name="email"], input[name="phone"]'
       )) {
         field.value = field.value.trim();
       }
@@ -139,6 +155,7 @@ import '@/styles/forms.css';
           name: field('name'),
           company: field('company'),
           email: field('email'),
+          phone: field('phone'),
           message: [
             `Videochiamata conoscitiva social — ${goal}`,
             `Settore: ${sector}`,

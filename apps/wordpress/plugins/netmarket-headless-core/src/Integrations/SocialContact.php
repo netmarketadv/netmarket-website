@@ -36,6 +36,16 @@ final class SocialContact
             return $callback($request);
         }
 
+        $phone = trim($text($data['phone'] ?? null));
+        $digits = preg_replace('/[^0-9]/', '', $phone) ?? '';
+        if (strlen($digits) < 6 || strlen($digits) > 15 || strlen($phone) > 40 || preg_match('/\A\+?[0-9 .()\-]+\z/', $phone) !== 1) {
+            return new WP_REST_Response([
+                'code' => 'validation_failed',
+                'message' => 'Inserisci un numero di telefono valido.',
+                'fields' => ['phone' => 'invalid_phone'],
+            ], 422);
+        }
+
         $requestId = '';
         $cc = static function (array $mail) use (&$requestId): array {
             if (! preg_match('/^Request ID: ([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|nmhc_[a-z0-9.]+)$/mi', (string) ($mail['message'] ?? ''), $matches)) {
@@ -78,6 +88,7 @@ final class SocialContact
             'name' => $text($data['name'] ?? null),
             'email' => sanitize_email($text($data['email'] ?? null)),
             'company' => $text($data['company'] ?? null),
+            'phone' => $phone,
             'message' => sanitize_textarea_field(is_string($data['message'] ?? null) ? $data['message'] : ''),
             'service' => 'gestione-social',
             'objective' => $text($social['goal'] ?? null),

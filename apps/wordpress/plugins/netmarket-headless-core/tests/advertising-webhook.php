@@ -125,7 +125,7 @@ $response = $routes->contactForm(new WP_REST_Request(array_merge($payload, ['sou
 check($response->status === 422 && isset($response->data['fields']['message']), 'Other forms still require message');
 echo "Advertising optional message, channel and mail routing tests passed.\n";
 
-$social = ['service' => 'gestione-social', 'name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
+$social = ['service' => 'gestione-social', 'name' => 'QA Social', 'phone' => '+39 049 555 0100', 'email' => 'test@example.invalid', 'company' => 'QA',
     'message' => "Videochiamata conoscitiva social — Più richieste\nSettore: fitness\nSito o profilo: @demo\nVorremmo promuovere le prove.", 'privacyConsent' => true,
     'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'referrer' => 'https://instagram.com',
     'utm' => ['utm_source' => 'ig', 'utm_medium' => 'paid', 'utm_campaign' => 'qa-campaign', 'utm_content' => 'qa-creative', 'utm_term' => 'qa-placement'],
@@ -134,6 +134,12 @@ $endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-22
 $responseCode = 202;
 $responseBody = '{"status":"queued","event_id":"11111111-2222-4333-8444-666666666666"}';
 $callback = SocialContact::register(['/netmarket/v1/forms/contact' => [['callback' => [$routes, 'contactForm']]]])['/netmarket/v1/forms/contact'][0]['callback'];
+$beforeSocial = [count($mailCalls), count($calls)];
+foreach (['', '12', '+39 abcdef', '1234567890123456'] as $invalidPhone) {
+    $rejected = $callback(new WP_REST_Request(array_merge($social, ['phone' => $invalidPhone])));
+    check($rejected->status === 422 && isset($rejected->data['fields']['phone']), 'Social must reject invalid or missing phone');
+}
+check([count($mailCalls), count($calls)] === $beforeSocial, 'Invalid phone must not send email or webhook');
 $response = $callback(new WP_REST_Request($social));
 check($response->status === 200, 'Social lead requires only an email contact');
 check($lastOption === 'nmhc_social_analysis_webhook_url', 'Social must use its own CRM source');
@@ -142,6 +148,7 @@ check(in_array('Cc: giacomo@netmarket.it', $socialMail['headers'], true), 'Socia
 foreach ([
     'Nome: ' . $social['name'],
     'Email: ' . $social['email'],
+    'Telefono: ' . $social['phone'],
     'Azienda: ' . $social['company'],
     'Pagina di provenienza: ' . $social['sourceUrl'],
     'Referrer: ' . $social['referrer'],
@@ -156,6 +163,7 @@ $sentLead = json_decode($sentRequest['body'], true);
 check($sentRequest['headers']['Idempotency-Key'] === $sentLead['request_id'], 'Retries keep the same NØD delivery key');
 check($sentRequest['headers']['X-NOD-Key'] === 'local-mock-key', 'NØD uses the private source key header');
 check($sentLead['message'] === $social['message'], 'Preserve customer message');
+check($sentLead['phone'] === $social['phone'], 'Forward phone to NØD');
 check($sentLead['objective'] === 'Più richieste' && $sentLead['sector'] === 'fitness'
     && $sentLead['profile'] === '@demo' && $sentLead['utm'] === $social['utm'] && $sentLead['referrer'] === $social['referrer'], 'Send structured sales context');
 $priorCalls = count($calls);

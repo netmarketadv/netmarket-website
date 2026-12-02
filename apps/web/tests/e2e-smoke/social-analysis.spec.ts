@@ -64,6 +64,15 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   expect(attempts).toBe(0);
   await form.getByLabel('La tua email').fill('social-qa@example.invalid');
 
+  const phone = form.getByLabel('Numero di telefono');
+  await send.click();
+  await expect(phone).toBeFocused();
+  await phone.fill('abcdef');
+  await send.click();
+  await expect(phone).toBeFocused();
+  expect(attempts).toBe(0);
+  await phone.fill('+39 049 555 0100');
+
   const conversions = () =>
     page.evaluate(() => (window.dataLayer || []).filter((e) => e.event === 'generate_lead').length);
   for (const count of [1, 2, 3]) {
@@ -85,6 +94,7 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
   expect(payloads[3]).toMatchObject({
     email: 'social-qa@example.invalid',
     company: 'Impresa QA',
+    phone: '+39 049 555 0100',
     message: expect.stringContaining('Vorremmo più appuntamenti in studio.'),
     social: { sector: 'fitness', goal: 'Più richieste', profile: '@profilo_qa' },
     utm: { utm_campaign: 'gestione_social', utm_content: 'reel_fitness' },
@@ -97,6 +107,7 @@ test('validates, keeps entries through failures and counts one confirmed acquisi
     'Impresa QA',
     'social-qa@example.invalid',
     '@profilo_qa',
+    '+39 049 555 0100',
     'Vorremmo più appuntamenti in studio.'
   ])
     expect(events).not.toContain(privateValue);
