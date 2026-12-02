@@ -115,3 +115,5 @@ Execute real CMS import using a secure authenticated channel:
 - a protected admin-only import endpoint in Netmarket Headless Core.
 
 Do not apply production redirects yet.
+
+Il file `case-study-transform-dry-run.json` resta lo snapshot storico verificato tramite SHA-256 dal piano di import CMS. Eseguire la validazione in sola lettura per controllare i dati senza sostituire lo snapshot. Le nuove trasformazioni generano URL canonici su `netmarket.it`.
