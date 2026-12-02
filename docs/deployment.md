@@ -41,7 +41,7 @@ Il plugin proprietario del CMS viene pubblicato e attivato con `deploy-cms.yml`,
 
 `Deploy CMS Plugin` e `Verify SiteGround` usano l’environment `production` da `main`. Il primo consente una simulazione con `dry_run=true`. Il secondo esegue una verifica SSH in sola lettura.
 
-Per il CMS, `SG_CMS_WORDPRESS_PATH` identifica il document root di `cms.netmarket.it`. Il workflow usa i secret `SG_SSH_*`; gli equivalenti `SG_CMS_SSH_*` sono opzionali per un account dedicato. Le credenziali `CMS_BASIC_AUTH_USER` e `CMS_BASIC_AUTH_PASSWORD` sono server-only. Configurare `ADVERTISING_WEBHOOK_URL`, `SOCIAL_ANALYSIS_WEBHOOK_URL` e `SOCIAL_ANALYSIS_WEBHOOK_KEY` nello stesso environment per gestire le integrazioni NØD del CMS.
+Per il CMS, `SG_CMS_WORDPRESS_PATH` identifica il document root di `cms.netmarket.it`. Il workflow usa i secret `SG_SSH_*`; gli equivalenti `SG_CMS_SSH_*` sono opzionali per un account dedicato. Le credenziali `CMS_BASIC_AUTH_USER` e `CMS_BASIC_AUTH_PASSWORD` sono server-only. Configurare `ADVERTISING_WEBHOOK_URL`, `SOCIAL_ANALYSIS_WEBHOOK_URL` e `SOCIAL_ANALYSIS_WEBHOOK_KEY` nello stesso environment per gestire le integrazioni NØD del CMS. Per sincronizzare la sola chiave social usare `Deploy CMS Plugin` con `dry_run=false` e `sync_social_key=true`.
 
 ### Webhook CMS: deploy ripetibili
 
