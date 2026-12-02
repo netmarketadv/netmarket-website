@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const deployEnvSchema = z.enum(['local', 'staging', 'production']);
+export const deployEnvSchema = z.enum(['local', 'production']);
 export type DeployEnv = z.infer<typeof deployEnvSchema>;
 export type RobotsDirective =
   | 'index, follow'
@@ -46,7 +46,7 @@ export function validateServerEnv(input: Record<string, unknown>, deployEnv: Dep
     !server.CMS_API_BASE_URL.startsWith('https://cms.netmarket.it/wp-json/netmarket/v1/')
   ) {
     throw new Error(
-      'CMS_API_BASE_URL deve puntare a https://cms.netmarket.it/wp-json/netmarket/v1/ in staging o production.'
+      'CMS_API_BASE_URL deve puntare a https://cms.netmarket.it/wp-json/netmarket/v1/ in production.'
     );
   }
   return server;
@@ -59,18 +59,11 @@ export function robotsForEnv(
 ): RobotsDirective {
   if (editorialNoindex && editorialFollow && env === 'production') return 'noindex, follow';
   if (editorialNoindex) return 'noindex, nofollow, noarchive';
-  if (env === 'staging') return 'noindex, nofollow, noarchive';
   if (env === 'local') return 'noindex, nofollow';
   return 'index, follow';
 }
 
 function assertAllowedUrls(env: PublicEnv): void {
-  if (
-    env.PUBLIC_DEPLOY_ENV === 'staging' &&
-    !env.PUBLIC_SITE_URL.includes('staging.netmarket.it')
-  ) {
-    throw new Error('PUBLIC_SITE_URL deve puntare a staging.netmarket.it in staging.');
-  }
   if (env.PUBLIC_DEPLOY_ENV !== 'local' && !env.PUBLIC_CMS_URL.includes('cms.netmarket.it')) {
     throw new Error('PUBLIC_CMS_URL deve puntare a cms.netmarket.it fuori dal locale.');
   }

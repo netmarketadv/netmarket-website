@@ -6,7 +6,7 @@
 - Stream web GA4: `G-DHXW4WZ5XP`.
 - Google Ads: `AW-16639879288`.
 - Dominio misurato: `https://netmarket.it` senza `www`.
-- GTM viene compilato nel sito soltanto in production; locale e staging non inviano dati.
+- GTM viene compilato nel sito soltanto in production; le build locali non inviano dati.
 - Il frontend imposta Consent Mode v2 su `denied` prima di caricare GTM.
 - La CMP canonica e iubenda, site `2837332`, cookie policy `69986431`.
 

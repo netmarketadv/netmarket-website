@@ -25,7 +25,6 @@ Restrizioni consigliate:
 
 - API consentita: Maps JavaScript API.
 - HTTP referrer consentiti:
-  - `https://staging.netmarket.it/*`
   - `https://www.netmarket.it/*`
   - `https://netmarket.it/*`
   - `http://localhost:4321/*` solo per sviluppo locale, se necessario.
@@ -36,7 +35,7 @@ Restrizioni consigliate:
 2. Abilita Maps JavaScript API.
 3. Recupera il Place ID del profilo verificato Netmarket SRL.
 4. Crea o usa una API key browser con le restrizioni sopra.
-5. Configura le due variabili nello staging.
+5. Configura le due variabili nell’environment `production`.
 6. Lancia una build e verifica la sezione recensioni.
 
 ## Business Profile API

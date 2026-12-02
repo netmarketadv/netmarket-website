@@ -4,10 +4,10 @@
 - Robots per ambiente.
 - Sitemap e RSS predisposti.
 - JSON-LD solo quando supportato dal contenuto visibile.
-- Staging sempre `noindex, nofollow, noarchive`.
+- Build locali con `noindex, nofollow`.
 - Production indicizzabile salvo override editoriale.
 - Service usa Schema.org `Service` solo su pagine servizio reali, collegato a Organization.
-- Le pagine servizio emettono canonical assoluti verso il dominio pubblico finale, mentre staging resta noindex via robots environment.
+- Le pagine servizio emettono canonical assoluti verso il dominio pubblico finale, con direttive robots determinate dall’ambiente.
 - Ogni dettaglio servizio emette breadcrumb `Home > Servizi > Nome servizio` e `Service` con `@id` stabile `#service`.
 - Article usa `Article`; se esiste una Person editoriale collegata, quella Person e l'autore.
 - L'archivio Insight e le pagine paginated sono incluse in sitemap e RSS. I dettagli articolo emettono breadcrumb e `Article` schema.

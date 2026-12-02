@@ -141,12 +141,12 @@ test.describe('Stape production build (external services mocked)', () => {
   });
 });
 
-test('omits both GTM snippets from a local or staging build', async ({
+test('omits both GTM snippets from a local build', async ({
   page,
   context,
   baseURL
 }) => {
-  test.skip(trackingExpected, 'This assertion targets local or staging builds.');
+  test.skip(trackingExpected, 'This assertion targets local builds.');
   const requests = await isolateExternalRequests(context, baseURL!);
   const response = await page.goto('/');
   const html = await response!.text();

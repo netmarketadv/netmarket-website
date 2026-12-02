@@ -110,7 +110,7 @@ Il form mantiene obiettivo e canale distinti, protegge le scelte manuali e non g
 
 ### Integrazione NØD
 
-Solo richieste validate provenienti dal percorso esatto `/advertising/` su netmarket.it o staging.netmarket.it vengono inoltrate, dopo la consegna email. L’endpoint risiede nell’opzione CMS non autoload `nmhc_advertising_webhook_url`, configurata via stdin dalla pipeline CMS attraverso il secret environment `ADVERTISING_WEBHOOK_URL`. Nessuna credenziale nel frontend, repository, argomenti remoti o log. Destinazione HTTPS vincolata a nod.netmarket.it/functions/inboundWebhook, redirect disabilitati.
+Solo richieste validate provenienti dal percorso esatto `/advertising/` su `netmarket.it` vengono inoltrate, dopo la consegna email. L’endpoint risiede nell’opzione CMS non autoload `nmhc_advertising_webhook_url`, configurata via stdin dalla pipeline CMS attraverso il secret environment `ADVERTISING_WEBHOOK_URL`. Nessuna credenziale nel frontend, repository, argomenti remoti o log. Destinazione HTTPS vincolata a nod.netmarket.it/functions/inboundWebhook, redirect disabilitati.
 
 Payload JSON: request_id, name, email, company, phone, objective, channel, message, sourceUrl, referrer, utm, privacyConsent, marketingConsent, submitted_at. `request_id` resta uguale nei retry; l’eventuale deduplicazione del destinatario deve usare questo campo. `utm` usa la sanitizzazione del backend esistente. La fonte NØD deve essere attiva e la mappatura usare questi nomi.
 

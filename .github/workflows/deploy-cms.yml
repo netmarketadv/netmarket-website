@@ -12,7 +12,8 @@ on:
 
 jobs:
   deploy:
-    environment: staging
+    if: github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     env:
       TARGET_HOST: cms.netmarket.it

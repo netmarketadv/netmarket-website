@@ -7,7 +7,7 @@ const outputPath = resolve(root, 'apps/web/dist/.htaccess');
 const redirectMapPath = resolve(root, 'data/migrations/go-live/legacy-url-map.json');
 const environment = process.env.PUBLIC_DEPLOY_ENV ?? 'local';
 
-if (!['local', 'staging', 'production'].includes(environment)) {
+if (!['local', 'production'].includes(environment)) {
   throw new Error(`PUBLIC_DEPLOY_ENV non valido: ${environment}`);
 }
 
@@ -21,7 +21,7 @@ AddType application/manifest+json .webmanifest
 </IfModule>
 `;
 
-const staging = `${common}
+const local = `${common}
 <IfModule mod_headers.c>
   Header always set Cache-Control "no-store, max-age=0"
   Header always set X-Robots-Tag "noindex, nofollow, noarchive"
@@ -81,6 +81,6 @@ RewriteRule ^ https://netmarket.it%{REQUEST_URI} [R=301,L,NE]
 `;
 }
 
-const contents = environment === 'production' ? await productionConfig() : staging;
+const contents = environment === 'production' ? await productionConfig() : local;
 await writeFile(outputPath, contents, 'utf8');
 console.log(`Configurazione ${environment} scritta in ${outputPath}`);

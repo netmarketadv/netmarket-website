@@ -46,7 +46,7 @@ No client deduplication ambiguity was found in the discovered dataset, except Si
 
 ## Media
 
-- Media were copied into `apps/web/public/media/case-studies/legacy/` for staging fallback.
+- Media were copied into `apps/web/public/media/case-studies/legacy/` as local build fallbacks.
 - This avoids runtime hotlinking to `netmarket.it`.
 - Final CMS media import is still required.
 - Missing alt warnings are preserved and not auto-generated.

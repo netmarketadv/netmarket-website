@@ -10,7 +10,7 @@ Il progetto userà SiteGround.
 
 ## Decisione
 
-Preparare deploy statico su staging via SSH, senza eseguirlo ora.
+Pubblicare il frontend statico su `netmarket.it` via SSH da GitHub Actions.
 
 ## Alternative Considerate
 

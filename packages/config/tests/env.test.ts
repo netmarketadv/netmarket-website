@@ -16,18 +16,18 @@ describe('environment validation', () => {
     });
   });
 
-  it('rejects staging URLs that do not target staging', () => {
+  it('rejects the retired deployment environment', () => {
     expect(() =>
       validatePublicEnv({
         PUBLIC_SITE_URL: 'https://netmarket.it',
         PUBLIC_CMS_URL: 'https://cms.netmarket.it',
         PUBLIC_DEPLOY_ENV: 'staging'
       })
-    ).toThrow(/staging.netmarket.it/);
+    ).toThrow(/PUBLIC_DEPLOY_ENV/);
   });
 
   it('returns safe robots directives by environment', () => {
-    expect(robotsForEnv('staging')).toContain('noarchive');
+    expect(robotsForEnv('local')).toBe('noindex, nofollow');
     expect(robotsForEnv('production')).toBe('index, follow');
   });
 
@@ -77,7 +77,7 @@ describe('environment validation', () => {
           CMS_BASIC_AUTH_USER: '',
           CMS_BASIC_AUTH_PASSWORD: ''
         },
-        'staging'
+        'production'
       )
     ).toThrow(/wp-json\/netmarket\/v1/);
 
@@ -90,7 +90,7 @@ describe('environment validation', () => {
           CMS_BASIC_AUTH_USER: '',
           CMS_BASIC_AUTH_PASSWORD: ''
         },
-        'staging'
+        'production'
       )
     ).toMatchObject({
       CMS_API_BASE_URL: 'https://cms.netmarket.it/wp-json/netmarket/v1/'

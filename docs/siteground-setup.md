@@ -10,14 +10,14 @@ Stato previsto per l'attivazione:
 - Attivare plugin proprietario.
 - Configurare permalink.
 - Verificare `/wp-json/netmarket/v1/health`.
-- Definire path deploy staging.
+- Definire il document root production.
 - Configurare backup e rollback.
 
 Automazioni disponibili:
 
 - `verify-siteground.yml`: verifica SSH read-only.
 - `deploy-cms.yml`: copia e attiva `netmarket-headless-core` su `cms.netmarket.it`.
-- `deploy-staging.yml`: pubblica `apps/web/dist` su `staging.netmarket.it`.
+- `publish-frontend.yml` e `deploy-production.yml` pubblicano il frontend statico su `netmarket.it`.
 
 Hardening CMS:
 

@@ -304,7 +304,7 @@ Il registro distingue 15 componenti canonici, infrastruttura e composizioni. I s
 - Target azioni almeno 44 px; input a 16 px; focus visibile anche su scuro.
 - Nessun overflow del documento a 390, 430, 768, 1024, 1280, 1440 e 1728 px.
 - Verifica visuale delle pagine rappresentative, navigazione da tastiera, reduced motion e contenuto senza JS.
-- Staging con SHA verificato, Quality Full prima del merge production e smoke pubblico dopo deploy.
+- Quality Full prima del merge e smoke pubblico con verifica dello SHA dopo il deploy.
 
 Questi criteri sono gate di qualità, non una certificazione WCAG né una classifica rispetto ad altre agenzie. La qualità competitiva richiede anche risultati reali, contenuti aggiornati e misure di performance sul traffico effettivo.
 

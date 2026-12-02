@@ -4,7 +4,7 @@ La variante è stata consolidata in `/advertising/` il 14 ottobre 2026. `/advert
 
 ## Destinazione e isolamento
 
-Nuova route `/advertising-v2/`, affiancata a `/advertising/`. La prima versione, i suoi dati e i suoi stili restano invariati. Entrambe usano gli stessi componenti canonici. La variante conserva il canonical `/advertising/` e non entra nella sitemap: confronto pubblico senza proporre un secondo URL equivalente ai motori. Metadati e schema Service preservati; FAQPage generata dalle FAQ effettive della variante. Local e staging restano noindex.
+Nuova route `/advertising-v2/`, affiancata a `/advertising/`. La prima versione, i suoi dati e i suoi stili restano invariati. Entrambe usano gli stessi componenti canonici. La variante conserva il canonical `/advertising/` e non entra nella sitemap: confronto pubblico senza proporre un secondo URL equivalente ai motori. Metadati e schema Service preservati; FAQPage generata dalle FAQ effettive della variante. Le build locali usano noindex.
 
 Il brief autorizza esplicitamente la pubblicazione della seconda versione. Solo pipeline production protetta, dopo Quality Full e revisione del candidato; nessuna modifica a container GTM, configurazioni Ads o CMS.
 
@@ -40,7 +40,7 @@ Il confronto del testo usa il DOM renderizzato in reduced motion, sotto `main`, 
 ### Esito del candidato — 12 ottobre 2026
 
 - `pnpm check:fast`: lint, typecheck, 84 test unitari e build di 69 pagine superati. Build locale con snapshot/fallback CMS; non viene presentata come verifica dell’invio reale.
-- 31 smoke superati su entrambe le landing e percorso staging; 9 test della variante ripetuti e superati dopo gli ultimi ritocchi. Nuovo focus del rail porta immediatamente in vista l’intera card, anche da tastiera su mobile.
+- 31 smoke superati su entrambe le landing e sul percorso critico; 9 test della variante ripetuti e superati dopo gli ultimi ritocchi. Nuovo focus del rail porta immediatamente in vista l’intera card, anche da tastiera su mobile.
 - Controllo visivo desktop e mobile 390×844: hero, risultati, prezzi, menu e form. Didascalia BRB resa leggibile anche sotto 1100px, senza cambiare il visual originale.
 - Conteggio indicativo DOM: testo normalmente visibile 1.464 → 991 parole (−32,3%); includendo dettagli e FAQ 1.960 → 1.358 (−30,7%). Esclusi anche le option dei select nativi e i placeholder dei campi, con identico criterio per entrambe le versioni. I testi eliminati non sono stati trasferiti in nuovi blocchi chiusi.
 - Il link pubblico Google non è leggibile dal tool di ricerca di questa sessione; conservati voto e conteggio documentati, senza dichiarare un aggiornamento al giorno della pubblicazione.

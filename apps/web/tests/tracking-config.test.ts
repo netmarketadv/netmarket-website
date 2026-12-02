@@ -17,12 +17,9 @@ describe('Stape tracking configuration', () => {
     expect(isTrackingEnabled(env)).toBe(true);
   });
 
-  it.each(['local', 'staging'] as const)(
-    'disables both snippets in %s even with analytics enabled',
-    (environment) => {
-      expect(isTrackingEnabled({ ...env, PUBLIC_DEPLOY_ENV: environment })).toBe(false);
-    }
-  );
+  it('disables both snippets locally even with analytics enabled', () => {
+    expect(isTrackingEnabled({ ...env, PUBLIC_DEPLOY_ENV: 'local' })).toBe(false);
+  });
 
   it('respects disabled analytics', () => {
     expect(isTrackingEnabled({ ...env, PUBLIC_ANALYTICS_ENABLED: false })).toBe(false);

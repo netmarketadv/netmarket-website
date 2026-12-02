@@ -12,7 +12,6 @@ production protetta e ha confermato il backup manuale SiteGround. I vincoli di
 | Inventario URL legacy | PASS | 66 URL pubblicati da sitemap e WordPress REST |
 | Redirect map | PASS locale | 3 keep, 59 redirect 301, 4 risposte 410 |
 | Canonical | PASS nel codice | origine unica `https://netmarket.it`, senza `www` |
-| Staging indexability | PASS live | `Disallow: /`, meta e `X-Robots-Tag` noindex |
 | CMS isolation | PASS live | `Disallow: /`, `X-Robots-Tag: noindex`, sitemap WP 404 |
 | CMS health | PASS live | `/wp-json/netmarket/v1/health` restituisce `status: ok` |
 | Production build audit | Da eseguire a ogni candidate | `pnpm build:production-candidate` |
@@ -53,7 +52,7 @@ Il comando imposta esclusivamente l'output locale:
 - `.htaccess` production senza `X-Robots-Tag: noindex`;
 - redirect, caching, compressione e header di sicurezza compatibili.
 
-`audit-production-build.mjs` fallisce per canonical errati, noindex inattesi, URL staging/localhost, JSON-LD invalido, link interni rotti, route sitemap mancanti, redirect chain o destinazioni assenti.
+`audit-production-build.mjs` fallisce per canonical errati, noindex inattesi, riferimenti ad ambienti dismessi o a localhost, JSON-LD invalido, link interni rotti, route sitemap mancanti, redirect chain o destinazioni assenti.
 
 ## Analytics e consenso
 

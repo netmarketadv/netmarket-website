@@ -1,1 +1,1 @@
-export type DeployEnvironment = 'local' | 'staging' | 'production';
+export type DeployEnvironment = 'local' | 'production';

@@ -62,7 +62,7 @@ async function scrollToEndProgressively(page: Page) {
   await page.waitForTimeout(450);
 }
 
-test('homepage exposes staging essentials', async ({ page }) => {
+test('homepage exposes essential content', async ({ page }) => {
   const errors = collectCriticalConsoleErrors(page);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const homeHeading = page.locator('#page-title');

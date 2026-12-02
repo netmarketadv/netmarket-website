@@ -129,7 +129,7 @@ Quando il CMS non espone ancora relazioni complete, il dettaglio servizio puo us
 
 `/servizi/siti-web/` ha validato il modello pilota. Lo stesso approccio ora copre tutto il set iniziale dei servizi in `apps/web/src/data/service-pilots.ts`: ogni servizio ha copy, proof, FAQ, capability, tecnologie quando pertinenti, related service e priorità editoriali distinte. Il template resta generalizzabile: i componenti leggono solo dati strutturati e non contengono copy hardcoded del servizio.
 
-I content pack devono essere migrati in `nm_service` quando il CMS dispone di una pipeline contenuti sicura o di editing manuale approvato. Finché `GET /services` non espone servizi pubblicati, restano fallback controllati per build e staging.
+I content pack devono essere migrati in `nm_service` quando il CMS dispone di una pipeline contenuti sicura o di editing manuale approvato. Finché `GET /services` non espone servizi pubblicati, restano fallback controllati per le build locali.
 
 Schede strategiche:
 
@@ -163,7 +163,7 @@ Dettaglio:
 - JSON-LD `FAQPage` quando le domande sono presenti e visibili nella pagina;
 - social title, description e immagine da un progetto reale collegato, con fallback al media del servizio.
 
-Staging resta `noindex, nofollow, noarchive` tramite robots environment.
+Le build locali usano `noindex, nofollow`.
 
 ## Motion
 

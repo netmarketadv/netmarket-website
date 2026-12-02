@@ -24,9 +24,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PUBLIC_SITE_URL: https://staging.netmarket.it
+  PUBLIC_SITE_URL: http://localhost:4321
   PUBLIC_CMS_URL: https://cms.netmarket.it
-  PUBLIC_DEPLOY_ENV: staging
+  PUBLIC_DEPLOY_ENV: local
   PUBLIC_BUILD_SHA: ${{ github.sha }}
   PUBLIC_BUILD_TIME: 1970-01-01T00:00:00Z
   CMS_API_BASE_URL: https://cms.netmarket.it/wp-json/netmarket/v1/

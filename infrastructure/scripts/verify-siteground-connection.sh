@@ -9,7 +9,7 @@ for var in "${required[@]}"; do
   fi
 done
 
-if [[ "$SG_SSH_HOST" == *"netmarket.it"* && "$SG_SSH_HOST" != "staging.netmarket.it" && "$SG_SSH_HOST" != "cms.netmarket.it" ]]; then
+if [[ "$SG_SSH_HOST" == *"netmarket.it"* && "$SG_SSH_HOST" != "cms.netmarket.it" ]]; then
   echo "Host rifiutato: $SG_SSH_HOST"
   exit 1
 fi

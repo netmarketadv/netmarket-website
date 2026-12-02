@@ -26,4 +26,4 @@ Google ha restituito 5 recensioni pubbliche tramite endpoint Place Details. Non 
 3. Eseguire la validazione Zod implicita tramite test, typecheck e build.
 4. Controllare `/design-system/` e homepage a 390, 430, 768, 1024, 1280, 1440 e 1920 px.
 5. Eseguire `pnpm validate`.
-6. Pubblicare su `staging.netmarket.it`.
+6. Verificare la build localmente e pubblicarla tramite la pipeline production.
