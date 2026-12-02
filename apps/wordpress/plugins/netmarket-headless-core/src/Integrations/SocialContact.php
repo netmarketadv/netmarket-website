@@ -38,7 +38,7 @@ final class SocialContact
 
         $requestId = '';
         $cc = static function (array $mail) use (&$requestId): array {
-            if (! preg_match('/^Request ID: (nmhc_[a-z0-9.]+)$/m', (string) ($mail['message'] ?? ''), $matches)) {
+            if (! preg_match('/^Request ID: ([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|nmhc_[a-z0-9.]+)$/mi', (string) ($mail['message'] ?? ''), $matches)) {
                 return $mail;
             }
             $requestId = $matches[1];

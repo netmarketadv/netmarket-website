@@ -53,6 +53,7 @@ echo "Advertising webhook tests passed.\n";
 // Exercise the real contact validator. Privacy remains false so no test can send mail.
 require __DIR__ . '/../src/Taxonomies/Registry.php';
 require __DIR__ . '/../src/Rest/Routes.php';
+function wp_generate_uuid4(): string { return '11111111-2222-4333-8444-555555555555'; }
 function sanitize_key(string $key): string { return strtolower($key); }
 function sanitize_text_field(string $value): string { return trim(strip_tags($value)); }
 function sanitize_textarea_field(string $value): string { return trim(strip_tags($value)); }
@@ -125,8 +126,9 @@ check($response->status === 422 && isset($response->data['fields']['message']), 
 echo "Advertising optional message, channel and mail routing tests passed.\n";
 
 $social = ['service' => 'gestione-social', 'name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
-    'message' => 'Analisi social gratuita — Più richieste', 'privacyConsent' => true,
-    'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'utm' => ['utm_source' => 'instagram'],
+    'message' => "Videochiamata conoscitiva social — Più richieste\nSettore: fitness\nSito o profilo: @demo\nVorremmo promuovere le prove.", 'privacyConsent' => true,
+    'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'referrer' => 'https://instagram.com',
+    'utm' => ['utm_source' => 'ig', 'utm_medium' => 'paid', 'utm_campaign' => 'qa-campaign', 'utm_content' => 'qa-creative', 'utm_term' => 'qa-placement'],
     'social' => ['sector' => 'fitness', 'goal' => 'Più richieste', 'profile' => '@demo']];
 $endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-2222-4333-8444-555555555555';
 $responseCode = 202;
@@ -135,14 +137,27 @@ $callback = SocialContact::register(['/netmarket/v1/forms/contact' => [['callbac
 $response = $callback(new WP_REST_Request($social));
 check($response->status === 200, 'Social lead requires only an email contact');
 check($lastOption === 'nmhc_social_analysis_webhook_url', 'Social must use its own CRM source');
-check(in_array('Cc: giacomo@netmarket.it', end($mailCalls)['headers'], true), 'Social must copy Giacomo');
+$socialMail = end($mailCalls);
+check(in_array('Cc: giacomo@netmarket.it', $socialMail['headers'], true), 'Social must copy Giacomo with a WordPress UUID');
+foreach ([
+    'Nome: ' . $social['name'],
+    'Email: ' . $social['email'],
+    'Azienda: ' . $social['company'],
+    'Pagina di provenienza: ' . $social['sourceUrl'],
+    'Referrer: ' . $social['referrer'],
+    'UTM: ' . wp_json_encode($social['utm']),
+    'Request ID: ' . wp_generate_uuid4(),
+    $social['message'],
+] as $expected) {
+    check(str_contains($socialMail['body'], $expected), 'Social email must preserve: ' . $expected);
+}
 $sentRequest = end($calls)[1];
 $sentLead = json_decode($sentRequest['body'], true);
 check($sentRequest['headers']['Idempotency-Key'] === $sentLead['request_id'], 'Retries keep the same NØD delivery key');
 check($sentRequest['headers']['X-NOD-Key'] === 'local-mock-key', 'NØD uses the private source key header');
 check($sentLead['message'] === $social['message'], 'Preserve customer message');
 check($sentLead['objective'] === 'Più richieste' && $sentLead['sector'] === 'fitness'
-    && $sentLead['profile'] === '@demo' && $sentLead['utm']['utm_source'] === 'instagram', 'Send structured sales context');
+    && $sentLead['profile'] === '@demo' && $sentLead['utm'] === $social['utm'] && $sentLead['referrer'] === $social['referrer'], 'Send structured sales context');
 $priorCalls = count($calls);
 $social['privacyConsent'] = false;
 $response = $callback(new WP_REST_Request($social));
