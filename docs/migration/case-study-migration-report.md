@@ -46,7 +46,7 @@ No client deduplication ambiguity was found in the discovered dataset, except Si
 
 ## Media
 
-- Media were copied into `apps/web/public/media/case-studies/legacy/` for staging fallback.
+- Media were copied into `apps/web/public/media/case-studies/legacy/` as local build fallbacks.
 - This avoids runtime hotlinking to `netmarket.it`.
 - Final CMS media import is still required.
 - Missing alt warnings are preserved and not auto-generated.
@@ -115,3 +115,5 @@ Execute real CMS import using a secure authenticated channel:
 - a protected admin-only import endpoint in Netmarket Headless Core.
 
 Do not apply production redirects yet.
+
+Il file `case-study-transform-dry-run.json` resta lo snapshot storico verificato tramite SHA-256 dal piano di import CMS. Eseguire la validazione in sola lettura per controllare i dati senza sostituire lo snapshot. Le nuove trasformazioni generano URL canonici su `netmarket.it`.

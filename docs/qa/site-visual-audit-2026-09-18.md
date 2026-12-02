@@ -23,6 +23,6 @@ Origine: cartella export collegata nel documento, sottocartella `DEF/APPLE`, fil
 
 Test di regressione in `apps/web/tests/e2e/visual-audit.spec.ts`: autoplay e ripresa, dimensioni dei cloni, evidenze e metriche responsive, immagini nuove, destinazioni, categoria concorso, modulo breve e ingombri NOD. Copertura aggiuntiva dalla suite E2E completa del repository. Controlli visuali nel browser su homepage, servizi, SEO, dettaglio progetto, NOD e catalogo design system. La verifica non costituisce una certificazione WCAG.
 
-Pubblicazione prevista attraverso Deploy Staging e, dopo verifica del candidate, workflow protetto Deploy Production.
+Pubblicazione prevista attraverso il workflow protetto Deploy Production dopo la verifica del candidate.
 
 Validazione locale completata: lint, TypeScript, test unitari, build statica di 67 pagine, PHP lint, PHPCS, PHPStan, scansione segreti e 70 test Playwright superati. Verificata inoltre l’apertura reale dei progetti in una nuova scheda e la ripresa dei tre slider interessati.

@@ -18,15 +18,15 @@ describe('seo utilities', () => {
   });
 
   it('creates absolute canonicals', () => {
-    expect(absoluteCanonical('https://staging.netmarket.it', '/a')).toBe(
-      'https://staging.netmarket.it/a'
+    expect(absoluteCanonical('https://netmarket.it', '/a')).toBe(
+      'https://netmarket.it/a'
     );
   });
 
   it('creates stable person structured data linked to the organization', () => {
-    expect(organizationJsonLd('https://staging.netmarket.it')).toMatchObject({
-      '@id': 'https://staging.netmarket.it/#organization',
-      logo: 'https://staging.netmarket.it/icon-512.png',
+    expect(organizationJsonLd('https://netmarket.it')).toMatchObject({
+      '@id': 'https://netmarket.it/#organization',
+      logo: 'https://netmarket.it/icon-512.png',
       legalName: 'Netmarket Srl',
       vatID: '03618730281',
       foundingDate: '1986',
@@ -37,7 +37,7 @@ describe('seo utilities', () => {
       contactPoint: { email: 'segreteria@netmarket.it' }
     });
     expect(
-      personJsonLd('https://staging.netmarket.it', {
+      personJsonLd('https://netmarket.it', {
         id: 'enrico-paolo-toso',
         name: 'Enrico Paolo Toso',
         givenName: 'Enrico Paolo',
@@ -49,9 +49,9 @@ describe('seo utilities', () => {
       })
     ).toMatchObject({
       '@type': 'Person',
-      '@id': 'https://staging.netmarket.it/#person-enrico-paolo-toso',
+      '@id': 'https://netmarket.it/#person-enrico-paolo-toso',
       worksFor: {
-        '@id': 'https://staging.netmarket.it/#organization'
+        '@id': 'https://netmarket.it/#organization'
       },
       sameAs: ['https://www.linkedin.com/in/enricopaolotoso/']
     });
@@ -81,16 +81,16 @@ describe('seo utilities', () => {
   it('links service schema to the Netmarket organization', () => {
     expect(
       serviceJsonLd(
-        'https://staging.netmarket.it',
+        'https://netmarket.it',
         'Siti web',
         'Siti aziendali chiari e veloci.',
-        'https://staging.netmarket.it/servizi/siti-web/'
+        'https://netmarket.it/servizi/siti-web/'
       )
     ).toMatchObject({
       '@type': 'Service',
-      '@id': 'https://staging.netmarket.it/servizi/siti-web/#service',
+      '@id': 'https://netmarket.it/servizi/siti-web/#service',
       serviceType: 'Siti web',
-      provider: { '@id': 'https://staging.netmarket.it/#organization' },
+      provider: { '@id': 'https://netmarket.it/#organization' },
       areaServed: 'Italy'
     });
   });
@@ -100,7 +100,7 @@ describe('seo utilities', () => {
       articleJsonLd({
         title: 'Black Friday 2025',
         description: 'Guida per PMI.',
-        url: 'https://staging.netmarket.it/insight/black-friday-2025/'
+        url: 'https://netmarket.it/insight/black-friday-2025/'
       })
     ).toMatchObject({
       '@type': ['Article', 'BlogPosting'],
@@ -110,21 +110,21 @@ describe('seo utilities', () => {
       caseStudyJsonLd(
         'Sirene Blu',
         'App mobile e programma fedelta.',
-        'https://staging.netmarket.it/progetti/sirene-blu/',
+        'https://netmarket.it/progetti/sirene-blu/',
         {
           client: 'Sirene Blu',
           year: 2025,
           sector: 'Retail',
           services: ['Software e integrazioni'],
           result: 'Oltre 100.000 iscritti.',
-          providerId: 'https://staging.netmarket.it/#organization'
+          providerId: 'https://netmarket.it/#organization'
         }
       )
     ).toMatchObject({
       '@type': 'CreativeWork',
       dateCreated: '2025',
       about: { '@type': 'Organization', name: 'Sirene Blu' },
-      provider: { '@id': 'https://staging.netmarket.it/#organization' }
+      provider: { '@id': 'https://netmarket.it/#organization' }
     });
   });
 });

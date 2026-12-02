@@ -75,7 +75,7 @@ $routes = new \Netmarket\HeadlessCore\Rest\Routes(new \Netmarket\HeadlessCore\Ta
 foreach ([
     ['https://netmarket.it/advertising/', '', true],
     ['https://netmarket.it/advertising/?utm_source=google', '+39 3291234567', true],
-    ['https://staging.netmarket.it/advertising/', '329abc', true],
+    ['https://staging.netmarket.it/advertising/', '', false],
     ['https://netmarket.it/advertising/', '3291234567', false],
     ['https://netmarket.it/contatti/', '', false],
     ['https://netmarket.it/contatti/', '+39 3291234567', false],
@@ -127,7 +127,7 @@ echo "Advertising optional message, channel and mail routing tests passed.\n";
 
 $social = ['service' => 'gestione-social', 'name' => 'QA Social', 'email' => 'test@example.invalid', 'company' => 'QA',
     'message' => "Videochiamata conoscitiva social — Più richieste\nSettore: fitness\nSito o profilo: @demo\nVorremmo promuovere le prove.", 'privacyConsent' => true,
-    'sourceUrl' => 'https://staging.netmarket.it/gestione-social/', 'referrer' => 'https://instagram.com',
+    'sourceUrl' => 'https://netmarket.it/gestione-social/', 'referrer' => 'https://instagram.com',
     'utm' => ['utm_source' => 'ig', 'utm_medium' => 'paid', 'utm_campaign' => 'qa-campaign', 'utm_content' => 'qa-creative', 'utm_term' => 'qa-placement'],
     'social' => ['sector' => 'fitness', 'goal' => 'Più richieste', 'profile' => '@demo']];
 $endpoint = 'https://nod.netmarket.it/api/webhooks/inbound?source_id=11111111-2222-4333-8444-555555555555';

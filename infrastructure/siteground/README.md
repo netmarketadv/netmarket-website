@@ -1,20 +1,18 @@
 # SiteGround
 
-Questa directory documenta la configurazione SiteGround consentita. Non contiene host, utenti, porte, path o chiavi reali.
+Questa directory documenta le destinazioni e le procedure SiteGround.
 
 Target consentiti:
 
-- `staging.netmarket.it` per frontend statico.
 - `cms.netmarket.it` per WordPress headless.
-- `netmarket.it` esclusivamente per il go-live tramite pipeline production protetta.
+- `netmarket.it` per il frontend statico tramite l’environment `production`.
 
 Non sono consentiti upload production manuali. `deploy-production.sh` accetta soltanto
 `netmarket.it`, richiede un path assoluto appartenente a `/netmarket.it/` e termina prima
 di scrivere se artifact, environment o destinazione non sono conformi.
 
-Il frontend staging viene pubblicato da GitHub Actions con rsync diretto su `staging.netmarket.it`. Prima di ogni deploy reale viene salvato uno snapshot compresso della versione precedente nella directory `.netmarket-backups` accanto al document root, così `infrastructure/scripts/rollback-staging.sh` può ripristinare rapidamente l'ultima build nota.
+Il frontend statico di `netmarket.it` si pubblica da GitHub Actions con switch atomico, smoke e snapshot per il rollback. Vedere [Deployment](../../docs/deployment.md).
 
-In production l'artifact viene invece caricato in una release separata e sostituisce il
+L’artifact viene caricato in una release separata e sostituisce il
 document root tramite rename sullo stesso filesystem. La directory precedente resta in
-`.netmarket-rollbacks/before-<sha>` e può essere ripristinata con
-`rollback-production.sh`. La directory `.well-known` viene preservata.
+`.netmarket-rollbacks/before-<sha>` e può essere ripristinata tramite il workflow di rollback. La directory `.well-known` viene preservata.

@@ -7,7 +7,7 @@
 
 Il CMS remoto non è necessario per la homepage iniziale. Le chiamate CMS future devono passare dal client tipizzato.
 
-Per lo sviluppo quotidiano usare branch dedicati (`feature/*` o `fix/*`) e aprire PR verso `develop`. I push su `develop` aggiornano staging automaticamente; i push su branch feature non pubblicano su SiteGround e non avviano la full QA completa finché non esiste una Pull Request verso `develop` o `main`.
+Per lo sviluppo quotidiano usare branch dedicati e aprire PR verso `main` per Quality Full.
 
 Prima di chiedere o fare merge su `develop`, eseguire almeno i controlli rilevanti:
 
@@ -17,4 +17,4 @@ pnpm test
 pnpm build
 ```
 
-La suite Playwright completa resta disponibile con `pnpm test:e2e`, ma in CI vive nella pipeline `Quality`, non nel deploy staging rapido.
+La suite Playwright completa è disponibile con `pnpm test:e2e` ed è inclusa in Quality Full.

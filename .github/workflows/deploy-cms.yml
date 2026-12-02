@@ -21,8 +21,8 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ !inputs.sync_social_key }}
-    environment: staging
+    if: ${{ !inputs.sync_social_key && github.ref == 'refs/heads/main' }}
+    environment: production
     runs-on: ubuntu-latest
     env:
       TARGET_HOST: cms.netmarket.it

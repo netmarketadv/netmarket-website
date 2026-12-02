@@ -136,7 +136,7 @@ La pagina usa un content pack frontend transitorio per arricchire `siti-web` fin
 
 ## Limiti
 
-- Il CMS detail dei case study su staging risponde ancora `404` per alcuni slug migrati; la pagina usa snapshot legacy reali come fallback.
+- Per i case study che rispondono `404` dal CMS, la pagina usa snapshot legacy come fallback nelle build locali.
 - Il content pack pilota deve essere migrato in `nm_service` quando sarà disponibile una pipeline contenuti CMS sicura.
 - Non sono stati aggiunti redirect produzione.
 - La variante nasconde su mobile i blocchi tecnologia e storico per mantenere il percorso essenziale; i contenuti principali restano disponibili nell'HTML desktop e nei collegamenti contestuali.

@@ -3,7 +3,7 @@
 interface ImportMetaEnv {
   readonly PUBLIC_SITE_URL?: string;
   readonly PUBLIC_CMS_URL?: string;
-  readonly PUBLIC_DEPLOY_ENV?: 'local' | 'staging' | 'production';
+  readonly PUBLIC_DEPLOY_ENV?: 'local' | 'production';
   readonly PUBLIC_ANALYTICS_ENABLED?: 'true' | 'false';
   readonly PUBLIC_BUILD_SHA?: string;
   readonly PUBLIC_BUILD_TIME?: string;

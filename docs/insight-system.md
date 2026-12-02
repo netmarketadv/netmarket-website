@@ -75,7 +75,7 @@ Ogni dettaglio emette:
 - `CollectionPage` + `ItemList` per archivio, pagine paginate e categorie;
 - Open Graph e Twitter/X con override social del CMS e fallback sulla cover.
 
-Staging resta noindex tramite policy ambiente.
+Le build locali usano la policy noindex.
 
 ## Performance e accessibilita
 

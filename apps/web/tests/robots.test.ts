@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { robotsForEnv } from '@netmarket/config';
 
 describe('robots policy', () => {
-  it('keeps staging noindexed', () => {
-    expect(robotsForEnv('staging')).toBe('noindex, nofollow, noarchive');
+  it('keeps local builds noindexed', () => {
+    expect(robotsForEnv('local')).toBe('noindex, nofollow');
   });
 
   it('keeps public pages indexable in production', () => {

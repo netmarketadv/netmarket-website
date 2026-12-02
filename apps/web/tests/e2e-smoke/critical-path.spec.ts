@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { collectCriticalConsoleErrors } from '../e2e/helpers';
 
 const expectedBuildSha = process.env.EXPECTED_BUILD_SHA;
-const expectedBuildEnv = process.env.EXPECTED_BUILD_ENV ?? 'staging';
+const expectedBuildEnv = process.env.EXPECTED_BUILD_ENV ?? 'local';
 
-test('staging critical path is published and crawlable', async ({ page }) => {
+test('critical pages and contact form are available', async ({ page }) => {
   const errors = collectCriticalConsoleErrors(page);
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });

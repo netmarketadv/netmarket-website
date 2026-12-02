@@ -30,7 +30,7 @@ Le acquisizioni durante le animazioni non sono usate come prova del risultato fi
 
 Test di governance: registro completo, assenza di componenti inutilizzati, azioni primarie attraverso Button, stylesheet form condiviso e nove coppie cromatiche con contrasto almeno 4,5:1. Nove nuovi test browser coprono sette larghezze tra 390 e 1728 px, landmarks, opzioni select, assenza di overflow, target di almeno 44 px, tastiera, errori e contratti condivisi nelle pagine reali.
 
-Validazione: lint, TypeScript, test unitari, build di 67 pagine, PHP lint, PHPCS, PHPStan e scansione segreti. Suite completa Playwright richiesta prima della pubblicazione; gate Quality Full nella PR verso main. La pipeline ufficiale verifica staging e SHA, quindi pubblica attraverso l'environment production protetto.
+Validazione: lint, TypeScript, test unitari, build di 67 pagine, PHP lint, PHPCS, PHPStan e scansione segreti. Suite completa Playwright richiesta prima della pubblicazione; gate Quality Full nella PR verso main. La pipeline verifica lo SHA pubblicato attraverso l’environment production.
 
 Queste verifiche non equivalgono a una certificazione WCAG o a una graduatoria delle agenzie. La misura Lighthouse locale è un controllo di laboratorio; SEO locale penalizzato intenzionalmente dal noindex. I budget sul traffico reale restano da verificare con misure sul campo e le immagini CMS mantengono opportunità di ulteriore ottimizzazione responsive.
 

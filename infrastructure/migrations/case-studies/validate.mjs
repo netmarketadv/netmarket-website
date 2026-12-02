@@ -278,7 +278,7 @@ for (const item of sourceItems) {
       gallery: media.filter((entry) => !entry.isLogo),
       clientLogo: media.find((entry) => entry.isLogo) || null
     },
-    newUrl: `https://staging.netmarket.it${newPath}`,
+    newUrl: `https://netmarket.it${newPath}`,
     futureProductionUrl: `https://netmarket.it${newPath}`,
     warnings
   });

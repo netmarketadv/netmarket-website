@@ -4,23 +4,34 @@
 
 Netmarket è un'agenzia italiana attiva dal 1986. Questo repository prepara la nuova piattaforma: Astro statico, TypeScript strict e WordPress headless proprietario su `cms.netmarket.it`.
 
+## Avvio Sessione E Identità Operativa
+
+La procedura canonica è `docs/operational-environment.md`. Applicarla prima di operazioni GitHub, build o accessi remoti; non chiedere nuovamente all'utente quale account o hosting usare.
+
+- Repository atteso: `netmarketadv/netmarket-website`, remote `https://github.com/netmarketadv/netmarket-website.git`. Verificare directory, remote e `git status` prima di modificare; preservare modifiche e file non tracciati preesistenti.
+- Per questo progetto usare sempre l'account GitHub `netmarketadv`, anche se altri account sono autenticati. Se necessario eseguire `gh auth switch --hostname github.com --user netmarketadv` e verificare identità e permessi. La selezione dell'account già autenticato è autorizzata; non richiedere conferma. Non usare credenziali personali alternative per aggirare errori.
+- Autenticazione di `gh` e di Git HTTPS sono distinte: verificare anche il credential helper prima di push. Non cambiare configurazioni Git globali; usare la procedura limitata al repository descritta nella guida.
+- Usare Node 22 da `.nvmrc`; Node 24 è un fallback locale consentito. Se il PATH punta a una versione non supportata, selezionare una versione già installata per la sessione prima di eseguire pnpm. Non cambiare il runtime globale né aggiornare dipendenze per aggirare il problema.
+- SSH locale canonico: alias `netmarket-sg`, host `itm13.siteground.biz`, porta `18765`, chiave `~/.ssh/netmarket_siteground`. Usare verifica host rigorosa e modalità non interattiva; non stampare chiavi o secret. La pipeline usa i secret GitHub, non la configurazione SSH locale.
+- Verificare la connessione SSH quando il lavoro richiede hosting o deploy. Un audit di connessione resta read-only: non avviare deploy per provarla.
+- Credenziali scadute, permessi mancanti o problemi di rete vanno distinti. Un errore nel sandbox non prova che il token sia invalido: ripetere il controllo con l'accesso di rete consentito prima di proporre login o rotazione.
+- Eseguire solo controlli pertinenti al lavoro; non ripetere l'intero audit a ogni piccola modifica. Non dichiarare completa una verifica CMS basata su build con contenuti saltati o fallback.
+
 ## Regola Di Produzione
 
-Target operativi consentiti per scritture, deploy, test di pubblicazione e integrazioni sono `staging.netmarket.it`, `cms.netmarket.it` e, per il go-live finale tramite pipeline production protetta, `netmarket.it`.
+Il frontend si pubblica su `netmarket.it` dal GitHub Environment `production`. Il plugin e le integrazioni del CMS operano su `cms.netmarket.it`.
 
-Per migrazione e audit contenuti sono consentite richieste HTTP `GET` e `HEAD` read-only verso `https://netmarket.it`. Le modifiche production sono consentite esclusivamente dal workflow production approvato, per pubblicare il frontend statico, redirect, robots e sitemap previsti dal candidate validato; restano vietate modifiche manuali al WordPress legacy, plugin, database, DNS e Search Console.
+Per migrazione e audit contenuti usare richieste HTTP `GET` e `HEAD` verso `https://netmarket.it`. Per pubblicare il frontend, redirect, robots e sitemap usare i workflow production. Le modifiche manuali al WordPress legacy, plugin, database, DNS e Search Console della produzione restano vietate.
 
 ## Branch E Deploy
 
-- `develop` pubblica automaticamente il frontend su `staging.netmarket.it` tramite `Deploy Staging`.
-- `main` pubblica `netmarket.it` esclusivamente tramite il workflow production protetto, avviato manualmente con conferma esplicita.
-- Branch `feature/*` e `fix/*` non pubblicano su SiteGround; la full QA automatica passa dalle Pull Request verso `develop` o `main`.
+- Aprire pull request da branch dedicati verso `main`. `develop` resta disponibile per integrazione e QA.
+- I workflow frontend operano esclusivamente da `main` attraverso il GitHub Environment `production`. Seguire la procedura in `docs/deployment.md` per pubblicazione automatica e avvii manuali.
+- La full QA automatica passa dalle pull request verso `main`.
 - Il deploy frontend e il deploy CMS sono separati: una modifica Astro non deve deployare automaticamente il plugin WordPress.
-- Ogni build staging deve esporre `netmarket-build`, `netmarket-build-time` e `netmarket-environment`; lo smoke test deve verificare lo SHA online.
-- Prima di un deploy staging reale viene salvato uno snapshot rollback `before-<sha>.tgz` sullo stesso hosting.
+- Ogni build pubblicata espone `netmarket-build`, `netmarket-build-time` e `netmarket-environment`. Lo smoke test verifica lo SHA online e il deploy atomico conserva uno snapshot per il rollback.
 - La source of truth operativa è `Git -> GitHub -> GitHub Actions -> SiteGround`. Non usare normalmente FTP, SCP, rsync locale diretto, modifiche file server o upload manuali SiteGround se la pipeline ufficiale funziona.
-- Se una modifica deve essere pubblicata su staging, porta il codice corretto su `develop`, verifica push, `Deploy Staging`, smoke test, build SHA online e `https://staging.netmarket.it` prima di dichiararla pubblicata.
-- Loop quotidiano: `edit -> targeted checks -> commit -> push develop -> Deploy Staging (check:fast -> deploy -> smoke)`.
+- Eseguire i controlli mirati, aprire la pull request verso `main` e attendere Quality Full. Dopo la pubblicazione verificare la run, lo smoke test e lo SHA su `https://netmarket.it`.
 - Non aspettare o lanciare automaticamente la full E2E suite durante sviluppo normale, salvo rischio reale o richiesta esplicita.
 
 ## Comandi
@@ -34,7 +45,6 @@ Per migrazione e audit contenuti sono consentite richieste HTTP `GET` e `HEAD` r
 - `pnpm check:fast`
 - `pnpm test:e2e:smoke`
 - `pnpm test:e2e`
-- `pnpm smoke:staging`
 - `pnpm validate`
 
 ## Standard
@@ -68,11 +78,11 @@ Ogni modifica deve aggiornare test e documentazione quando cambia comportamento.
 
 Per sviluppo quotidiano preferire `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm check:fast` o comandi filtrati. Non lanciare automaticamente `pnpm test:e2e` per copy, CSS, spacing, colore, piccole animazioni o refactor locali non critici. Usare `pnpm test:e2e:smoke` per controlli funzionali rapidi. Usare `pnpm test:e2e` solo quando richiesto, prima di release, su modifiche E2E, routing, navigazione, form, flussi critici o quando il rischio lo giustifica.
 
-`Quality Fast` gira su PR verso `develop` e manual trigger: frontend fast checks, WordPress fast checks solo se cambiano file pertinenti, secret scan e path filtering. Su push `develop`, `Deploy Staging` esegue direttamente `pnpm check:fast`, deploy e smoke per evitare workflow duplicati. `Quality Full` vive in `.github/workflows/quality.yml` e gira su PR verso `main`, push `main` o manual trigger: lint, TypeScript, Vitest, build Astro, PHP lint, PHPCS, PHPStan, secret scan e Playwright E2E completo.
+`Quality Fast` gira su PR verso `develop` e avvio manuale con controlli frontend, controlli WordPress sui file pertinenti, secret scan e path filtering. `Quality Full` vive in `.github/workflows/quality.yml` e gira su PR verso `main` o avvio manuale. Comprende lint, TypeScript, Vitest, build Astro, PHP lint, PHPCS, PHPStan, secret scan, Playwright E2E completo e test motion.
 
 ## Accessibilità, SEO, Performance
 
-Target WCAG 2.2 AA, senza dichiarare conformità finché non verificata manualmente. Local e staging sono sempre noindex. Budget iniziali in `docs/performance-budgets.md`.
+Target WCAG 2.2 AA, senza dichiarare conformità finché non verificata manualmente. Le build locali sono sempre noindex. Budget iniziali in `docs/performance-budgets.md`.
 
 ## Motion
 

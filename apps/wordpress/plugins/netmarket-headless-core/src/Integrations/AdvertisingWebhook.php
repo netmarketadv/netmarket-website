@@ -23,7 +23,7 @@ final class AdvertisingWebhook
     {
         $parts = parse_url($source);
         return is_array($parts) && ($parts['scheme'] ?? '') === 'https'
-            && in_array($parts['host'] ?? '', ['netmarket.it', 'staging.netmarket.it'], true)
+            && ($parts['host'] ?? '') === 'netmarket.it'
             && rtrim($parts['path'] ?? '', '/') === $path;
     }
 

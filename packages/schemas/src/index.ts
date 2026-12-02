@@ -247,7 +247,7 @@ export const siteSettingsSchema = z.object({
   siteName: z.string(),
   payoff: z.string(),
   locale: z.literal('it-IT'),
-  environment: z.enum(['local', 'staging', 'production']),
+  environment: z.enum(['local', 'production']),
   company: z
     .object({
       brandName: z.string().optional(),
