@@ -10,8 +10,18 @@ on:
         type: choice
         options: ['true', 'false']
 
+      sync_social_key:
+        description: Sincronizza solo la chiave NØD dal environment production al CMS
+        type: boolean
+        default: false
+
+concurrency:
+  group: cms-deployment
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: ${{ !inputs.sync_social_key }}
     environment: staging
     runs-on: ubuntu-latest
     env:
@@ -53,7 +63,6 @@ jobs:
           SG_SSH_USER: ${{ env.CMS_SSH_USER }}
           SG_SSH_PRIVATE_KEY: ${{ env.CMS_SSH_PRIVATE_KEY }}
           SG_SSH_KNOWN_HOSTS: ${{ env.CMS_SSH_KNOWN_HOSTS }}
-          SOCIAL_ANALYSIS_WEBHOOK_KEY: ${{ secrets.SOCIAL_ANALYSIS_WEBHOOK_KEY }}
           SOCIAL_ANALYSIS_WEBHOOK_URL: ${{ secrets.SOCIAL_ANALYSIS_WEBHOOK_URL }}
           ADVERTISING_WEBHOOK_URL: ${{ secrets.ADVERTISING_WEBHOOK_URL }}
       - name: Harden CMS access and indexing
@@ -80,3 +89,23 @@ jobs:
       - name: Verify public contact and CV upload contracts without sending mail
         if: ${{ inputs.dry_run == 'false' }}
         run: node infrastructure/scripts/smoke-cms-forms.mjs
+
+  sync-social-key:
+    if: ${{ inputs.sync_social_key && inputs.dry_run == 'false' && github.ref == 'refs/heads/main' }}
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync social webhook key to the CMS
+        run: infrastructure/scripts/bootstrap-wordpress.sh --execute --social-key-only --domain cms.netmarket.it --path "$SG_CMS_WORDPRESS_PATH"
+        env:
+          SG_SSH_HOST: ${{ secrets.SG_SSH_HOST }}
+          SG_SSH_PORT: ${{ secrets.SG_SSH_PORT }}
+          SG_SSH_USER: ${{ secrets.SG_SSH_USER }}
+          SG_SSH_PRIVATE_KEY: ${{ secrets.SG_SSH_PRIVATE_KEY }}
+          SG_SSH_KNOWN_HOSTS: ${{ secrets.SG_SSH_KNOWN_HOSTS }}
+          SG_CMS_WORDPRESS_PATH: ${{ secrets.SG_CMS_WORDPRESS_PATH }}
+          SOCIAL_ANALYSIS_WEBHOOK_KEY: ${{ secrets.SOCIAL_ANALYSIS_WEBHOOK_KEY }}
