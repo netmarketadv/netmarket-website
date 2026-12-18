@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import {
+  IconArrowUpRight,
+  IconBrandFacebook,
+  IconBrandInstagram,
+  IconBrandLinkedin,
+  IconMapPin,
+  IconMessageCircle,
+  IconWorld
+} from '@tabler/icons-astro';
+
+const links = [
+  ['Prima consulenza gratuita', '/contatti/', IconMessageCircle],
+  ['Visita il sito web', '/', IconWorld],
+  [
+    'Google Maps · Padova',
+    'https://www.google.com/maps/place/Netmarket+Web+Agency/@45.4091438,11.9256948,17z/data=!3m1!4b1!4m6!3m5!1s0x477eda69e6af06a9:0xa2928ec9d470b58!8m2!3d45.4091401!4d11.9282697!16s%2Fg%2F1tgyvjx6?entry=ttu&g_ep=EgoyMDI2MDQxMy4wIKXMDSoASAFQAw%3D%3D',
+    IconMapPin
+  ],
+  ['LinkedIn', 'https://www.linkedin.com/company/netmarket-s-r-l-', IconBrandLinkedin],
+  ['Instagram', 'https://www.instagram.com/netmarket.it', IconBrandInstagram],
+  ['Facebook', 'https://www.facebook.com/Netmarket.adv/', IconBrandFacebook]
+] as const;
+---
+
+<BaseLayout
+  title="Contatti e social"
+  description="Richiedi una prima consulenza gratuita, trova la sede di Padova e segui Netmarket sui social."
+  path="/links/"
+  motionMode="light"
+>
+  <Fragment slot="header" />
+  <Fragment slot="footer" />
+  <div class="profile">
+    <div class="directory">
+      <h1><img src="/netmarket-logo.svg" width="216" height="54" alt="Netmarket" /></h1>
+      <p>Agenzia di comunicazione e marketing a Padova dal 1986.</p>
+      <nav aria-label="Link Netmarket">
+        {
+          links.map(([label, href, Icon], index) => (
+            <Button href={href} variant={index === 0 ? 'primary' : 'secondary'} size="large">
+              <Icon size={22} aria-hidden="true" />
+              <span>{label}</span>
+              <IconArrowUpRight size={18} aria-hidden="true" />
+            </Button>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .profile {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: clamp(2rem, 6svh, 5rem) 1rem;
+    background: linear-gradient(var(--nm-color-blue-soft), var(--nm-color-canvas) 75%);
+    text-align: center;
+  }
+  .directory {
+    width: min(100%, 28rem);
+    min-width: 0;
+  }
+  img {
+    margin-inline: auto;
+  }
+  p {
+    margin: 1rem 0 2rem;
+    color: var(--nm-color-muted);
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  nav {
+    display: grid;
+    gap: 0.75rem;
+  }
+  span {
+    flex: 1;
+  }
+</style>
