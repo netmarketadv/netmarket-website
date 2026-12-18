@@ -54,6 +54,7 @@ describe('homepage source', () => {
     );
     expect(badgesSource).toContain('Brevo Partner Pioneer 2025');
     expect(badgesSource).toContain('iubenda');
+    expect(badgesSource).toContain('src="/mepa.svg"');
   });
 
   it('uses static Google reviews instead of runtime review rendering', () => {

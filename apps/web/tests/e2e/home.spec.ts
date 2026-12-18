@@ -428,9 +428,16 @@ test('footer exposes company details and trust banners', async ({ page }) => {
   ).toEqual([
     'iubenda Gold Partner',
     'Google Partner',
+    'MePA – Mercato Elettronico della P.A.',
     'Brevo Partner Pioneer 2025',
     'WooCommerce ecommerce partner'
   ]);
+  const mepa = page.getByRole('img', { name: 'MePA – Mercato Elettronico della P.A.' });
+  await expect(mepa).toBeVisible();
+  await mepa.evaluate((image: HTMLImageElement) => image.decode());
+  expect(await mepa.evaluate((image) => image.clientWidth)).toBeLessThanOrEqual(
+    await googlePartner.evaluate((image) => image.clientWidth)
+  );
   const iubenda = page.getByRole('img', { name: 'iubenda Gold Partner' });
   const brevo = page.getByRole('img', { name: 'Brevo Partner Pioneer 2025' });
   const woocommerce = page.getByRole('img', { name: 'WooCommerce ecommerce partner' });
