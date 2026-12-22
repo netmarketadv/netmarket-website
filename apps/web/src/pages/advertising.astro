@@ -75,9 +75,8 @@ const euro = (value: number, decimals = 0) => `${formatNumber(value, decimals)} 
 const landingClients = clientLogos.map((client) =>
   client.name === 'Albertini Allestimenti' ? { ...client, visualScale: 0.58 } : client
 );
-const landingReviews = googleReviews.filter(
-  (review) => review.author.toLowerCase() !== 'paola malighetti'
-);
+const landingReviewAuthors = ['Svetlana Soboleva', 'gherardo Gasparin', 'Pazzo Design'];
+const landingReviews = googleReviews.filter((review) => landingReviewAuthors.includes(review.author));
 const googleLogo = '/media/advertising/google-g.webp';
 const media = '/media/advertising/';
 const people = [

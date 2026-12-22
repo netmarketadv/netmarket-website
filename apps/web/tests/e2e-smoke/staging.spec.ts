@@ -4,6 +4,20 @@ import { collectCriticalConsoleErrors } from '../e2e/helpers';
 const expectedBuildSha = process.env.EXPECTED_BUILD_SHA;
 const expectedBuildEnv = process.env.EXPECTED_BUILD_ENV ?? 'staging';
 
+test('design system is unlisted and noindexed but accessible by direct URL', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.site-footer')).toBeVisible();
+  await expect(page.locator('a[href*="/design-system"]')).toHaveCount(0);
+
+  const sitemap = await page.request.get('/sitemap-index.xml');
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toContain('/design-system');
+
+  const catalog = await page.goto('/design-system/', { waitUntil: 'domcontentloaded' });
+  expect(catalog?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /\bnoindex\b/);
+});
+
 test('staging critical path is published and crawlable', async ({ page }) => {
   const errors = collectCriticalConsoleErrors(page);
 

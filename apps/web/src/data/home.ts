@@ -1,6 +1,6 @@
 export const googleBusinessProfile = {
   rating: '5.0',
-  reviewCount: '50',
+  reviewCount: '49',
   label: 'recensioni Google',
   profileHref: 'https://share.google/DPsZDzWohdLvBMwmZ'
 };
@@ -124,7 +124,7 @@ export const painPoints = [
 ];
 
 export const trustBadges = [
-  ['Google', '5.0 su 50 recensioni pubbliche'],
+  ['Google', `${googleTrust.rating} su ${googleTrust.reviewCount} recensioni pubbliche`],
   ['Agenzia dal 1986', 'continuità nella comunicazione aziendale'],
   ['Padova e Veneto', 'rapporto diretto con PMI e aziende'],
   ['CMS riservato', 'frontend pubblico, backend protetto']
