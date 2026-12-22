@@ -84,6 +84,7 @@ export const googleReviews = reviewsSchema.parse(rawGoogleReviews);
 
 export const googleReviewsMeta = {
   retrievedAt: '2026-12-22',
+  reviewCount: '49',
   source: 'Google Place Details API + Google Maps',
   placeId: 'ChIJqQav5mnafkcRWAtHnewoKQo',
   publicProfileHref: 'https://share.google/DPsZDzWohdLvBMwmZ'

@@ -33,7 +33,7 @@ import { advertisingShell, advertisingSteps, advertisingPricing } from '@/data/a
 import { advertisingGoals, advertisingFaq, advertisingCases } from '@/data/advertising-landing';
 import '@/styles/advertising-consolidated.css';
 import { clientLogos, googleTrust, cmsMedia } from '@/data/home';
-import { googleReviews } from '@/data/reviews';
+import { googleReviews, googleReviewsMeta } from '@/data/reviews';
 import { teamMembers } from '@/data/team';
 import '@/styles/advertising.css';
 
@@ -167,7 +167,7 @@ const people = [
                     ))
                   }<strong>{googleTrust.rating}</strong></span
                 ><span class="adv-trust-caption"
-                  >{googleTrust.reviewCount} recensioni su Google</span
+                  >{googleReviewsMeta.reviewCount} recensioni su Google</span
                 ></span
               >
             </a>
@@ -679,7 +679,7 @@ const people = [
           title="Il rapporto conta. Lo raccontano i nostri clienti."
           text="Esperienze pubblicate su Google da chi ha lavorato con Netmarket."
           rating={googleTrust.rating}
-          reviewCount={googleTrust.reviewCount}
+          reviewCount={googleReviewsMeta.reviewCount}
           googleHref={googleTrust.profileHref}
         /></Container
       ></Section
