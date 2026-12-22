@@ -9,6 +9,7 @@ import Section from '@/components/layout/Section.astro';
 import Button from '@/components/ui/Button.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { clientLogos, cmsMedia, googleTrust, questions, workSteps } from '@/data/home';
+import { googleReviewsMeta } from '@/data/reviews';
 import { teamMembers } from '@/data/team';
 import { getProjectArchiveData } from '@/lib/projects/content';
 import { getServiceArchiveData, servicePath } from '@/lib/services/content';
@@ -298,7 +299,7 @@ const faqJsonLd = {
         title="Cosa resta dopo il progetto."
         text="Recensioni pubbliche dal profilo Google verificato di Netmarket SRL."
         rating={googleTrust.rating}
-        reviewCount={googleTrust.reviewCount}
+        reviewCount={googleReviewsMeta.reviewCount}
         googleHref={googleTrust.profileHref}
       />
     </Container>

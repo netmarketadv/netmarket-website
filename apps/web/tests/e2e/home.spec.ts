@@ -493,10 +493,21 @@ test('reviews layout stays compact and clean', async ({ page }) => {
   expect(reviewState?.starColor).toBe('rgb(251, 188, 4)');
   expect(reviewState?.hasEyeButton).toBe(true);
   expect(reviewState?.openText).toBe('');
-  expect(reviewState?.badgeText).not.toContain('50 recensioni Google');
+  expect(reviewState?.badgeText).not.toContain('recensioni Google');
+  const originals = page.locator('[data-review-card]:not([aria-hidden="true"])');
+  await expect(originals).toHaveCount(8);
+  const pavimenti = originals.filter({ hasText: 'Pavimenti Resina' });
+  await expect(pavimenti.locator('.review-card__stars svg')).toHaveCount(4);
 
-  await page.locator('[data-review-open]:not([hidden])').first().click();
+  await pavimenti.locator('[data-review-open]').click();
   await expect(page.locator('[data-review-modal]')).toBeVisible();
+  await expect(page.locator('[data-review-modal-stars]')).toHaveAttribute(
+    'aria-label',
+    'Valutazione: 4 su 5'
+  );
+  await expect(page.locator('[data-review-modal-text]')).toContainText(
+    'c’è solo da metterli alla prova.'
+  );
   await expect(page.locator('[data-review-modal-link]')).toHaveCount(0);
 });
 
@@ -690,9 +701,24 @@ test('client marquee is full width, continuous, and accessible', async ({ page }
   expect(marqueeState.mask).not.toBe('none');
 });
 
+async function expectCaseStudyLayout(page: Page) {
+  const section = page.locator('.home-work-section');
+  const title = await section.locator('h2').boundingBox();
+  const paragraph = await section.locator('h2 + p').boundingBox();
+  const actions = await section.locator('.home-work-section__actions').boundingBox();
+  const slider = await section.locator('.home-case-slider').boundingBox();
+
+  expect(title?.x).toBeGreaterThan(0);
+  expect(paragraph?.x).toBe(title?.x);
+  expect(actions?.x).toBe(title?.x);
+  expect(slider?.x).toBe(0);
+  expect(slider?.width).toBe(page.viewportSize()?.width);
+}
+
 test('homepage polish keeps key sections aligned and manually scrollable', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.home-work-section').scrollIntoViewIfNeeded();
+  await expectCaseStudyLayout(page);
 
   const polishState = await page.evaluate(() => {
     const caseSlider = document.querySelector<HTMLElement>('.home-case-slider');
@@ -754,6 +780,7 @@ test('case study slider remains stable on mobile touch viewports', async ({ brow
   const page = await context.newPage();
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.home-case-slider').scrollIntoViewIfNeeded();
+  await expectCaseStudyLayout(page);
 
   const state = await page.evaluate(async () => {
     const slider = document.querySelector<HTMLElement>('.home-case-slider');

@@ -7,7 +7,7 @@ Contratto operativo del sito Netmarket. Fondazioni, primitive e comportamenti co
 1. `apps/web/src/styles/tokens.css`: valori implementati e alias compatibili.
 2. `docs/design-system.md`: regole, classificazione e criteri di riuso.
 3. `docs/motion-system.md`: motion language e comportamento reduced motion.
-4. `/design-system/`: catalogo visuale interno per il controllo dei pattern canonici.
+4. Il catalogo interno `/design-system/` si apre tramite URL diretto. Mantenerlo in `noindex`, fuori dalla sitemap e senza collegamenti dalle altre pagine del sito.
 5. CSS locale di pagina: eccezioni motivate, non precedenti automatici.
 
 Un pattern diventa canonico quando ricorre in piu contesti, ha una responsabilita chiara e regge almeno mobile, tablet e desktop. Un componente usato una sola volta resta un'eccezione finche il riuso non e dimostrato.
@@ -241,7 +241,7 @@ Il dettaglio operativo vive in `docs/motion-system.md`.
 ## 11. Eccezioni Specifiche Di Pagina
 
 - Homepage social hero: composizione art-directed unica, non componente generico.
-- Homepage case slider: rail full-viewport con card di larghezza uniforme, loop continuo, touch nativo e drag mouse; l'autoplay leggero e riservato ai puntatori precisi e non sostituisce `ProjectCard` altrove.
+- In `CaseStudyShowcase` titolo, paragrafo e pulsante seguono i margini di `Container wide`. Solo lo slider occupa tutta la larghezza della pagina. Le card hanno larghezza uniforme, con scorrimento continuo, touch nativo e trascinamento con il mouse. L'autoplay è riservato ai puntatori precisi. Altrove si usa `ProjectCard`.
 - Pagina Siti web: hero browser/device, bento tipologie e blocco AI sono specifici del servizio.
 - Agenzia: montage di progetti reali, timeline storica e diagramma editoriale delle tre aree sono pattern narrativi locali.
 - Lavora con noi: mosaico del team e form di candidatura spontanea sono specifici della pagina; principi, liste editoriali e campi form riusano primitive canoniche.

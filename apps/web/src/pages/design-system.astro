@@ -23,6 +23,7 @@ import Button from '@/components/ui/Button.astro';
 import IconBubble from '@/components/ui/IconBubble.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { clientLogos, cmsMedia, googleTrust, questions } from '@/data/home';
+import { googleReviewsMeta } from '@/data/reviews';
 import { teamMembers } from '@/data/team';
 
 const swatches = [
@@ -501,7 +502,7 @@ const motionExamples = [
           title="Recensioni reali, leggibili."
           text="Badge, rail manuale, fade condizionale e dialog per il testo completo."
           rating={googleTrust.rating}
-          reviewCount={googleTrust.reviewCount}
+          reviewCount={googleReviewsMeta.reviewCount}
           googleHref={googleTrust.profileHref}
         />
         <FAQBlock

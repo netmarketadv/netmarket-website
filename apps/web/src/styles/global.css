@@ -4741,17 +4741,6 @@ main {
   background: #ffffff;
 }
 
-.home-work-section .nm-container {
-  width: 100%;
-  max-width: none;
-  padding-inline: 0;
-}
-
-.home-work-section__actions {
-  width: min(100% - (var(--nm-page-margin) * 2), var(--nm-layout-wide));
-  margin-inline: auto;
-}
-
 .home-work-section__actions {
   display: flex;
   justify-content: flex-start;
